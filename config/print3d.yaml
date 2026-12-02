@@ -2,6 +2,7 @@
 # vrem să arătăm rezultatul real; altfel o iconiță.
 # Adaugă: - {group: ..., name: ..., url: ..., image: ....webp SAU icon: 🧩, description: ...}
 - {group: Ale mele, name: Modelele mele, url: "http://192.168.0.106:3214/", icon: "🗂️", description: "Biblioteca mea de printuri (Manyfold pe server2): huse, casă, lumini, imprimantă."}
+- {group: Ale mele, name: Camera imprimantei, url: "http://192.168.0.106:3060/?mod=camera", icon: "📷", description: "Camera Centauri pe tot ecranul, ca pe tabletă."}
 - group: Site-uri
   name: SkipTheCAD
   url: "https://skipthecad.com/"
