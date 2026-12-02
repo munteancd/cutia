@@ -1,6 +1,7 @@
 # Cardurile din 3D Print, pe grupuri. Card cu poză (web/img/print3d/) când
 # vrem să arătăm rezultatul real; altfel o iconiță.
 # Adaugă: - {group: ..., name: ..., url: ..., image: ....webp SAU icon: 🧩, description: ...}
+- {group: Ale mele, name: Modelele mele, url: "http://192.168.0.106:3214/", icon: "🗂️", description: "Biblioteca mea de printuri (Manyfold pe server2): huse, casă, lumini, imprimantă."}
 - group: Site-uri
   name: SkipTheCAD
   url: "https://skipthecad.com/"
