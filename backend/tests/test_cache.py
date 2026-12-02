@@ -62,6 +62,30 @@ async def test_slow_source_does_not_block():
     assert env["ok"] is False
 
 
+async def test_dead_source_waits_only_once_then_retries_in_background():
+    calls = 0
+
+    async def slow():
+        nonlocal calls
+        calls += 1
+        await asyncio.sleep(10)
+
+    await cache.cached("k", 60, slow, timeout=0.2)  # prima dată așteptăm
+    t = time.monotonic()
+    env = await cache.cached("k", 60, slow, timeout=0.2)
+    assert time.monotonic() - t < 0.05  # a doua oară: imediat
+    assert env["ok"] is False and env["error"]
+    await asyncio.sleep(0.3)
+    assert calls == 2  # reîncercarea a rulat în fundal
+
+    async def good():
+        return 5
+
+    await cache.cached("k", 60, good)  # pornește reîncercarea care reușește
+    await asyncio.sleep(0.05)
+    assert (await cache.cached("k", 60, good))["value"] == 5
+
+
 async def test_expired_value_returned_at_once_and_refreshed_in_background():
     n = 0
 

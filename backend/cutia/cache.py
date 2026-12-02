@@ -42,6 +42,11 @@ async def _refresh(key: str, fetch: Callable[[], Awaitable[Any]], timeout: float
 async def cached(key: str, ttl: float, fetch: Callable[[], Awaitable[Any]],
                  timeout: float = 4.0) -> dict:
     hit = _store.get(key)
+    if hit is None and key in _errors:
+        # a mai picat o dată: nu ținem pagina pe loc, reîncercăm în fundal
+        if key not in _pending:
+            _pending[key] = asyncio.create_task(_refresh(key, fetch, timeout))
+        return envelope(False, error=_errors[key])
     if hit is None:
         await _refresh(key, fetch, timeout)
         hit = _store.get(key)
