@@ -1,13 +1,15 @@
 import asyncio
 
 import httpx
-from fastapi import Body, FastAPI, HTTPException
+from urllib.parse import unquote
+
+from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from .cache import cached
 from .settings import ROOT, Settings
-from .sources import calendar, camera, diacritics, football, notes, server, gmail, iptv, karakeep, modal_credit, otto, phone, pihole, printer, weather, youtube
+from .sources import calendar, camera, diacritics, football, notes, server, gmail, iptv, karakeep, modal_credit, otto, pdfunlock, phone, pihole, printer, weather, youtube
 
 settings = Settings.load()
 app = FastAPI(title="Cutia")
@@ -196,6 +198,27 @@ async def speak(text: str = Body(..., embed=True, min_length=1, max_length=500))
         return {"message": await _speak(text)}
     except (OSError, asyncio.TimeoutError):
         raise HTTPException(502, "boxa nu răspunde")
+
+
+PDF_MAX = 150 * 1024 * 1024
+
+
+@app.post("/api/pdf/unlock")
+async def pdf_unlock(request: Request) -> Response:
+    """Corpul = PDF-ul; parola în antetul X-Pdf-Password (encodeURIComponent), nu în adresă."""
+    data = await request.body()
+    if len(data) > PDF_MAX:
+        raise HTTPException(413, "PDF-ul e prea mare (peste 150 MB)")
+    if not data.startswith(b"%PDF"):
+        raise HTTPException(400, "fișierul nu e PDF")
+    password = unquote(request.headers.get("x-pdf-password", ""))
+    try:
+        out, was = await asyncio.to_thread(pdfunlock.unlock, data, password)
+    except pdfunlock.WrongPassword:
+        raise HTTPException(401, "parola nu e bună" if password else "PDF-ul cere parolă")
+    except Exception as e:
+        raise HTTPException(400, f"PDF-ul nu se poate deschide ({type(e).__name__})")
+    return Response(out, media_type="application/pdf", headers={"X-Was-Encrypted": "1" if was else "0"})
 
 
 app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")

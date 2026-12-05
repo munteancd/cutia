@@ -19,5 +19,10 @@ import restaurare from "./restaurare.js";
 import curat from "./curat.js";
 import filigran from "./filigran.js";
 import pozaact from "./pozaact.js";
+import costprint from "./costprint.js";
+import { ascunde, sageti } from "./capturi.js";
+import qrcitire from "./qrcitire.js";
+import deblocare from "./deblocare.js";
+import video from "./video.js";
 
-export const TOOLS = [semnatura, pozepdf, paginipdf, micsoreaza, poze, curat, filigran, restaurare, pozaact, vector, ocr, diacritice, salariu, tva, zile, procente, timer, qr, unitati];
+export const TOOLS = [costprint, semnatura, pozepdf, paginipdf, deblocare, micsoreaza, poze, curat, ascunde, sageti, filigran, restaurare, pozaact, vector, video, ocr, qr, qrcitire, diacritice, salariu, tva, zile, procente, timer, unitati];
