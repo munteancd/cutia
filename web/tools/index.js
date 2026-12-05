@@ -13,5 +13,11 @@ import procente from "./procente.js";
 import timer from "./timer.js";
 import qr from "./qr.js";
 import unitati from "./unitati.js";
+import paginipdf from "./paginipdf.js";
+import vector from "./vector.js";
+import restaurare from "./restaurare.js";
+import curat from "./curat.js";
+import filigran from "./filigran.js";
+import pozaact from "./pozaact.js";
 
-export const TOOLS = [semnatura, pozepdf, micsoreaza, poze, ocr, diacritice, salariu, tva, zile, procente, timer, qr, unitati];
+export const TOOLS = [semnatura, pozepdf, paginipdf, micsoreaza, poze, curat, filigran, restaurare, pozaact, vector, ocr, diacritice, salariu, tva, zile, procente, timer, qr, unitati];

@@ -276,3 +276,19 @@ button { font: inherit; color: inherit; }
 .cal-form .label { text-transform: capitalize; }
 .tile .label a { color: inherit; text-decoration: none; }
 @media (max-width: 800px) { .cal { grid-template-columns: 1fr; } .cal-day { min-height: 58px; } .cal-ev { font-size: .7em; padding: 1px 3px; } }
+
+/* unelte noi (dec 2026): contur, înainte/după, filigran, poză de act */
+.vec-prev { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; max-width: 1000px; }
+.vec-prev img, .vec-out { width: 100%; background: #fff; border-radius: 10px; display: block; }
+.vec-out svg { width: 100%; height: auto; display: block; }
+.cmp { position: relative; margin-top: 18px; max-width: 900px; border-radius: 10px; overflow: hidden; }
+.cmp img { display: block; width: 100%; }
+.cmp-top { position: absolute; inset: 0; }
+.cmp-line { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 4px #000; pointer-events: none; }
+.cmp input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+.wm-prev { display: block; margin-top: 18px; max-width: 100%; border-radius: 10px; }
+.id-ed { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 18px; align-items: flex-start; }
+.id-cv { width: 320px; max-width: 100%; border-radius: 4px; cursor: grab; touch-action: none; background: #fff; }
+.id-ed .tool-form { max-width: 340px; }
+@media (max-width: 700px) { .vec-prev { grid-template-columns: 1fr; } }
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
