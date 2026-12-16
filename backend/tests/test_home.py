@@ -21,6 +21,10 @@ def client(monkeypatch):
 
     for k in KEYS:
         monkeypatch.setitem(appmod.HOME_SOURCES, k, (ok({"k": k}), 60))
+
+    async def down(s):
+        raise RuntimeError("fără net în teste")
+    monkeypatch.setitem(appmod.HOME_SOURCES, "outside", (down, 60))
     return TestClient(appmod.app)
 
 
@@ -51,3 +55,8 @@ def test_home_hangs_bounded(client, monkeypatch):
     d = client.get("/api/home").json()
     assert time.monotonic() - t < 5
     assert d["printer"]["ok"] is False
+
+
+def test_home_without_outside_source(client):
+    assert client.get("/api/home").json()["outside"] == []
+    assert client.get("/api/afara").json()["ok"] is False

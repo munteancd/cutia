@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .cache import cached
 from .settings import ROOT, Settings
-from .sources import calendar, camera, diacritics, epg, football, notes, server, gmail, iptv, karakeep, modal_credit, otto, pdfunlock, phone, pihole, printer, weather, youtube
+from .sources import calendar, camera, diacritics, epg, football, notes, server, gmail, iptv, karakeep, modal_credit, otto, outside, pdfunlock, phone, pihole, printer, weather, youtube
 
 settings = Settings.load()
 app = FastAPI(title="Cutia")
@@ -18,6 +18,7 @@ app = FastAPI(title="Cutia")
 # căsuța de pe Acasă -> (fetch, cât timp e proaspătă valoarea, în secunde)
 HOME_SOURCES = {
     "weather": (weather.fetch, 15 * 60),
+    "outside": (outside.fetch, 10 * 60),
     "gmail": (gmail.fetch, 2 * 60),
     "otto": (otto.fetch, 30),
     "pihole": (pihole.fetch, 30),
@@ -43,8 +44,20 @@ async def home() -> dict:
         cached(f"home:{n}", HOME_SOURCES[n][1],
                lambda f=HOME_SOURCES[n][0]: f(settings)) for n in names))
     out = dict(zip(names, envs))
+    # din „Ieșim afară?”, pe Acasă ajung doar lucrurile de știut
+    env = out.pop("outside")
+    out["outside"] = outside.view(env["value"], datetime.now(timezone.utc))["notices"] if env["ok"] else []
     out["shortcuts"] = settings.config("shortcuts")
     return out
+
+
+@app.get("/api/afara")
+async def afara() -> dict:
+    fetch, ttl = HOME_SOURCES["outside"]
+    env = await cached("home:outside", ttl, lambda: fetch(settings))
+    if env["ok"]:
+        env["value"] = outside.view(env["value"], datetime.now(timezone.utc))
+    return env
 
 
 @app.get("/api/bookmarks")

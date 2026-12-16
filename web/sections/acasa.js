@@ -33,7 +33,8 @@ function render(d) {
   return [
     tile("Ora", `<div class="big" id="clock"></div><div class="sub" id="date"></div>`),
     tile(`<a href="#/calendar">Calendar</a>`, agenda, d.calendar),
-    tile("Moșnița", w ? `<div class="big">${Math.round(w.temp)}°</div><div class="sub">${esc(w.desc)} · ${Math.round(w.min)}°/${Math.round(w.max)}°</div>` : "", d.weather),
+    tile(`<a href="#/afara">Moșnița</a>`, w ? `<a class="tile-link" href="#/afara" title="Ieșim afară?"><div class="big">${Math.round(w.temp)}°</div><div class="sub">${esc(w.desc)} · ${Math.round(w.min)}°/${Math.round(w.max)}°</div>${
+      (d.outside ?? []).map(n => `<div class="warn-text notice">⚠ ${esc(n)}</div>`).join("")}</a>` : "", d.weather),
     tile("Gmail", g ? `<div class="big">${g.unread}</div><div class="sub">necitite</div>` : "", d.gmail),
     tile("Otto", o ? `<div>${dot(o.up ? "ok" : "bad")}${o.up ? "merge" : esc(o.detail)}</div>` : "", d.otto),
     tile("Pi-hole", p ? `<div>${dot("ok")}${p.blocked_pct}% blocat</div>` : "", d.pihole),
