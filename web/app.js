@@ -1,7 +1,7 @@
 // Shell-ul: meniul, rutarea pe #/<id> și playerul comun (radioul nu se oprește
 // când schimbi categoria).
 
-const ORDER = ["acasa", "notite", "calendar", "bookmarks", "unelte", "jocuri", "print3d", "sport", "media"];
+const ORDER = ["acasa", "notite", "calendar", "bookmarks", "unelte", "jocuri", "print3d", "sport", "media", "studio"];
 // file din Media care au adresa lor
 const ALIAS = { tv: "media", radio: "media" };
 const sections = new Map();
@@ -35,6 +35,9 @@ function current() {
 function markActive() {
   const id = current();
   navList.querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.id === id));
+  // pe telefon meniul de jos se trage într-o parte: categoria deschisă rămâne la vedere
+  const on = navList.querySelector("a.on");
+  if (on) navList.scrollLeft = on.offsetLeft - (navList.clientWidth - on.offsetWidth) / 2;
 }
 
 let shown = null;

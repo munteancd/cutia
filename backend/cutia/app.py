@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 import httpx
@@ -10,10 +11,28 @@ from fastapi.staticfiles import StaticFiles
 
 from .cache import cached
 from .settings import ROOT, Settings
-from .sources import calendar, camera, diacritics, epg, football, notes, server, gmail, iptv, karakeep, modal_credit, otto, outside, pdfunlock, phone, pihole, printer, weather, youtube
+from .sources import calendar, camera, diacritics, epg, football, notes, server, gmail, iptv, karakeep, modal_credit, otto, outside, pdfunlock, phone, pihole, printer, studio, weather, youtube
 
 settings = Settings.load()
-app = FastAPI(title="Cutia")
+
+
+async def _studio() -> dict:
+    return await cached("studio", 10 * 60, lambda: studio.fetch(settings), timeout=30)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Cifrele JcJ se notează la oră și când nu e nimeni pe pagină."""
+    async def hourly():
+        while True:
+            await _studio()
+            await asyncio.sleep(60 * 60)
+    task = asyncio.create_task(hourly())
+    yield
+    task.cancel()
+
+
+app = FastAPI(title="Cutia", lifespan=lifespan)
 
 # căsuța de pe Acasă -> (fetch, cât timp e proaspătă valoarea, în secunde)
 HOME_SOURCES = {
@@ -47,6 +66,7 @@ async def home() -> dict:
     # din „Ieșim afară?”, pe Acasă ajung doar lucrurile de știut
     env = out.pop("outside")
     out["outside"] = outside.view(env["value"], datetime.now(timezone.utc))["notices"] if env["ok"] else []
+    out["jcj_waiting"] = len(studio.waiting(settings) or [])
     out["shortcuts"] = settings.config("shortcuts")
     return out
 
@@ -58,6 +78,32 @@ async def afara() -> dict:
     if env["ok"]:
         env["value"] = outside.view(env["value"], datetime.now(timezone.utc))
     return env
+
+
+@app.get("/api/studio")
+async def studio_view() -> dict:
+    env = await _studio()
+    if env["ok"]:
+        env["value"] = studio.view(env["value"], datetime.now(timezone.utc))
+    return {"stats": env, "waiting": studio.waiting(settings), "can_reply": studio.can_reply(settings)}
+
+
+@app.post("/api/studio/raspuns/{code}")
+async def studio_reply(code: int, request: Request, text: str | None = Body(None, embed=True, max_length=2000)) -> dict:
+    """Postează public, ca „Județ cu Județ”; fără text = sare peste comentariu."""
+    # antetul nu poate fi trimis de pe alt site, deci o pagină străină nu poate posta prin Cutia
+    if request.headers.get("x-cutia") != "1":
+        raise HTTPException(403, "doar din Cutia")
+    if not studio.can_reply(settings):
+        raise HTTPException(503, "de aici nu se poate posta, doar de pe server")
+    if text is not None and not text.strip():
+        raise HTTPException(400, "răspunsul e gol")
+    try:
+        return await studio.reply(settings, code, text and text.strip())
+    except studio.Unknown:
+        raise HTTPException(504, "Nu știu dacă s-a postat. Verifică pe YouTube înainte să încerci iar.")
+    except OSError:
+        raise HTTPException(502, "Unealta lui Otto nu pornește.")
 
 
 @app.get("/api/bookmarks")

@@ -91,7 +91,7 @@ button { font: inherit; color: inherit; }
     padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); z-index: 20;
   }
   .brand { display: none; }
-  .nav ul { flex-direction: row; justify-content: space-around; }
+  .nav ul { flex-direction: row; justify-content: safe space-around; overflow-x: auto; scrollbar-width: none; }
   .nav a { flex-direction: column; gap: 2px; padding: 6px 4px; font-size: 10px; }
   .nav .ico { font-size: 18px; }
   .view { padding: 16px; padding-bottom: 140px; }
@@ -146,6 +146,29 @@ button { font: inherit; color: inherit; }
 .map-bar b { font-variant-numeric: tabular-nums; }
 .map-src { font-size: 12px; } .map-src a { text-decoration: underline; }
 @media (max-width: 900px) { .out { grid-template-columns: minmax(0, 1fr); } }
+
+/* Studio JcJ */
+.jcj { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; max-width: 1100px; }
+.jcj-last { margin-bottom: 24px; }
+.jcj-last .verdict { margin: 0 0 4px; }
+.jcj-last p { margin: 0 0 4px; }
+.jcj-com { background: var(--panel); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; }
+.jcj-com .said { margin: 4px 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.jcj-com .head { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.jcj-com .head a { text-decoration: underline; }
+.jcj-com label { display: grid; grid-template-columns: 18px 1fr; gap: 8px; padding: 6px 0; cursor: pointer; border-top: 1px solid var(--line); }
+.jcj-com input[type=radio] { accent-color: var(--accent); margin: 3px 0 0; }
+.jcj-com textarea { width: 100%; min-height: 76px; margin: 8px 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; color: var(--text); font: inherit; resize: vertical; }
+.jcj-com textarea[hidden] { display: none; }
+.jcj-com .row-btns { margin-top: 8px; align-items: center; }
+.jcj-com .player-btn:disabled { opacity: .4; cursor: default; }
+.jcj-com .quiet { background: var(--panel-2); border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.jcj-eps { width: 100%; border-collapse: collapse; font-size: 14px; }
+.jcj-eps th { color: var(--muted); font-size: 12px; font-weight: 600; text-align: right; padding: 0 0 6px 10px; }
+.jcj-eps td { border-top: 1px solid var(--line); padding: 7px 0 7px 10px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jcj-eps th:first-child, .jcj-eps td:first-child { text-align: left; padding-left: 0; white-space: normal; }
+.jcj-eps i { display: block; height: 3px; border-radius: 2px; background: var(--accent); margin-top: 4px; }
+@media (max-width: 900px) { .jcj { grid-template-columns: minmax(0, 1fr); } }
 
 /* Media > Diseară */
 .epg-box { max-width: 760px; }

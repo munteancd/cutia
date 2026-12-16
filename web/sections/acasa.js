@@ -40,7 +40,7 @@ function render(d) {
     tile("Pi-hole", p ? `<div>${dot("ok")}${p.blocked_pct}% blocat</div>` : "", d.pihole),
     tile("Imprimanta", printer, d.printer, busy ? "wide" : ""),
     tile("Telefon", ph ? `<div class="big">${ph.battery}%</div><div class="sub">${ph.charging ? "se încarcă" : "baterie"}</div>` : "", d.phone),
-    tile("YouTube", yt ? yt.channels.map(c => `<div><b>${fmt(c.subs)}</b> <span class="sub">${esc(c.name)}</span></div>`).join("") : "", d.youtube),
+    tile("YouTube", yt ? yt.channels.map(c => `<div><b>${fmt(c.subs)}</b> <span class="sub">${esc(c.name)}</span></div>`).join("") + (d.jcj_waiting ? `<a class="warn-text notice" href="#/studio">${d.jcj_waiting === 1 ? "1 comentariu JcJ așteaptă" : `${d.jcj_waiting} comentarii JcJ așteaptă`}</a>` : "") : "", d.youtube),
     tile("Modal", m ? `<div class="big">$${m.left.toFixed(2)}</div><div class="sub">rămași din $${m.credit}</div>` : "", d.modal),
     tile("Server2", server, d.server),
   ].join("");

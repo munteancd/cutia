@@ -26,6 +26,7 @@ După modificare pe server: `cd ~/cutia && git pull && systemctl --user restart 
 | Căsuță | Sursă |
 |---|---|
 | Vremea | Open-Meteo (Moșnița Veche) |
+| Studio JcJ | YouTube Data API (cheile lui Otto), comentariile din `pending.json`; răspunsurile pleacă prin unealta lui Otto (`JCJ_REPLY_*` în `.env`) |
 | Ieșim afară? | Open-Meteo (ploaie la 15 min, aer, polen), ANM (XML), radar RainViewer peste OpenStreetMap |
 | Gmail | IMAP, doar Inbox principal; cere `GMAIL_APP_PASSWORD` în `.env` |
 | Otto | `hermes-gateway.service` + `/cc` health (:3110) |
