@@ -2,5 +2,9 @@
 - {name: Haihui, icon: "🗺️", url: "https://munteancd.github.io/haihui/", description: "Orașe pe tablă, cu prietenii"}
 - {name: Yams, icon: "🎲", url: "https://munteancd.github.io/yams-scoreboard/", description: "Tabelul de scor pentru zaruri"}
 - {name: Fotbal cu nasturi, icon: "⚽", url: "https://thegoldenold.com/", description: "Cu un prieten prin link sau contra robotului"}
+- {name: Biliard, icon: "🎱", url: "https://foony.com/games/8-ball-pool-online-billiards", description: "8 Ball, cu un prieten prin link sau contra calculatorului"}
+- {name: OpenGuessr, icon: "🌍", url: "https://openguessr.com/", description: "Ghicești locul din Street View"}
+- {name: Worldle, icon: "🧭", url: "https://worldle.teuteuf.fr/", description: "Ghicești țara după contur, una pe zi"}
+- {name: Little Alchemy 2, icon: "⚗️", url: "https://littlealchemy2.com/", description: "Combini elemente și descoperi altele"}
 - {name: Table, icon: "🎯", description: "Contra calculatorului sau cu prietenii"}
 - {name: Whist, icon: "🃏", description: "Contra calculatorului sau cu prietenii"}
