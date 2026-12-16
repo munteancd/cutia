@@ -1,7 +1,7 @@
 # Cutia
 
 Pagina de start personală a lui Cristi (după modelul mybox.id): Acasă cu starea
-dintr-o privire + Bookmarks, Unelte, 3D Print, Sport, Radio, TV.
+dintr-o privire + Bookmarks, Unelte, 3D Print, Sport, Media (Diseară, TV, Radio).
 
 **Adresa (doar acasă, sau prin VPN-ul WireGuard):** https://cutia.cristiradio.duckdns.org:3050
 
@@ -15,6 +15,7 @@ Design: `docs/superpowers/specs/`, plan: `docs/superpowers/plans/`.
 | stație de radio | `config/radio.yaml` (http:// trece singur prin server) |
 | card la 3D Print | `config/print3d.yaml` + poza în `web/img/print3d/` |
 | ligă la Sport | `config/leagues.yaml` (o ligă nouă = `source: espn` + codul ESPN) |
+| canal la Media > Diseară | `config/epg.yaml` |
 | canal cu plată de ascuns la TV | `config/tv_exclude.yaml` |
 | unealtă nouă | `web/tools/<id>.js` + o linie în `web/tools/index.js` |
 
@@ -34,6 +35,7 @@ După modificare pe server: `cd ~/cutia && git pull && systemctl --user restart 
 | Modal | `modal billing report` luna asta; rămas = 30 $ − cheltuit |
 | Bookmarks | Karakeep (:3010), pe listele de acolo |
 | Sport | lpf.ro (Liga 1), liga2.prosport.ro (Liga 2), ESPN (restul, cu cupele europene); FotMob și-a închis API-ul. Linkuri spre reluările de pe Voyo la Premier League și Ligue 1 |
+| Diseară | programul de la iptv-epg.org (XMLTV), citit la 6 ore |
 | TV | lista publică iptv-org, fără canale cu plată și fără stream-uri http |
 
 O sursă căzută nu strică pagina: căsuța ei devine gri, sau arată ultima valoare bună marcată „veche”.

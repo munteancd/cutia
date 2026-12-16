@@ -1,4 +1,5 @@
 import asyncio
+from datetime import datetime, timezone
 
 import httpx
 from urllib.parse import unquote
@@ -9,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .cache import cached
 from .settings import ROOT, Settings
-from .sources import calendar, camera, diacritics, football, notes, server, gmail, iptv, karakeep, modal_credit, otto, pdfunlock, phone, pihole, printer, weather, youtube
+from .sources import calendar, camera, diacritics, epg, football, notes, server, gmail, iptv, karakeep, modal_credit, otto, pdfunlock, phone, pihole, printer, weather, youtube
 
 settings = Settings.load()
 app = FastAPI(title="Cutia")
@@ -113,6 +114,14 @@ async def jocuri() -> list:
 @app.get("/api/tv")
 async def tv() -> dict:
     return await cached("tv", 24 * 60 * 60, lambda: iptv.fetch(settings), timeout=30)
+
+
+@app.get("/api/diseara")
+async def diseara() -> dict:
+    env = await cached("epg", 6 * 60 * 60, lambda: epg.fetch(settings), timeout=120)
+    if env["ok"]:
+        env["value"] = epg.tonight(env["value"], datetime.now(timezone.utc))
+    return env
 
 
 

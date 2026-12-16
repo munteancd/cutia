@@ -1,7 +1,9 @@
 // Shell-ul: meniul, rutarea pe #/<id> și playerul comun (radioul nu se oprește
 // când schimbi categoria).
 
-const ORDER = ["acasa", "notite", "calendar", "bookmarks", "unelte", "jocuri", "print3d", "sport", "radio", "tv"];
+const ORDER = ["acasa", "notite", "calendar", "bookmarks", "unelte", "jocuri", "print3d", "sport", "media"];
+// file din Media care au adresa lor
+const ALIAS = { tv: "media", radio: "media" };
 const sections = new Map();
 const view = document.getElementById("view");
 const navList = document.getElementById("nav-list");
@@ -26,6 +28,7 @@ function drawNav() {
 
 function current() {
   const id = location.hash.replace(/^#\//, "").split("?")[0] || "acasa";
+  if (sections.has(ALIAS[id])) return ALIAS[id];
   return sections.has(id) ? id : "acasa";
 }
 

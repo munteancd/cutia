@@ -116,10 +116,23 @@ button { font: inherit; color: inherit; }
 .bm span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bm[hidden], .bm-group[hidden] { display: none; }
 
+/* Media > Diseară */
+.epg-box { max-width: 760px; }
+.epg { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.epg li { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: baseline; background: var(--panel); border-radius: 8px; padding: 8px 12px; }
+.epg .when { font-weight: 650; font-variant-numeric: tabular-nums; }
+.epg .what { min-width: 0; overflow-wrap: anywhere; }
+.epg .sub { font-size: 13px; }
+.epg-box:not(.all) .minor { display: none; }
+.epg-box.all .epg-empty { display: none; }
+.epg-all { background: var(--panel); border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+.epg-all:hover { background: var(--panel-2); }
+@media (max-width: 700px) { .epg li { grid-template-columns: 48px 1fr; } .epg li > .sub { grid-column: 2; } }
+
 /* file (tabs) */
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
-.tabs button { background: var(--panel); border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; color: var(--muted); }
-.tabs button.on { background: var(--accent); color: #fff; }
+.tabs button, .tabs a { background: var(--panel); border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; color: var(--muted); }
+.tabs button.on, .tabs a.on { background: var(--accent); color: #fff; }
 .view h2 { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 4px 0 8px; font-weight: 600; }
 
 /* sport */

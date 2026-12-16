@@ -1,4 +1,4 @@
-import { api, esc, registerSection, stop } from "../app.js";
+import { api, esc, stop } from "../app.js";
 
 const HLS_JS = "https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js";
 let hlsLoaded = null;
@@ -16,9 +16,8 @@ const COUNTRY_RO = { Romania: "România" };
 const LINKS = [{ name: "Digi Online", url: "https://www.digionline.ro/" }];
 let hls = null;
 
-registerSection("tv", "TV", "📺", async el => {
-  el.innerHTML = `<h1>TV</h1>
-    <div class="tv-links">${LINKS.map(l => `<a class="shortcut" href="${esc(l.url)}" target="_blank" rel="noopener">
+export async function renderTv(el) {
+  el.innerHTML = `<div class="tv-links">${LINKS.map(l => `<a class="shortcut" href="${esc(l.url)}" target="_blank" rel="noopener">
       <img src="https://icons.duckduckgo.com/ip3/${esc(new URL(l.url).hostname)}.ico" alt="">${esc(l.name)}</a>`).join("")}</div>
     <div class="tv-wrap">
       <div class="tv-screen"><video id="tv-video" controls playsinline></video>
@@ -79,4 +78,4 @@ registerSection("tv", "TV", "📺", async el => {
     if (hls) { hls.destroy(); hls = null; }
     window.removeEventListener("hashchange", off);
   });
-});
+}

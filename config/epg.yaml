@@ -1,0 +1,19 @@
+# Canalele din Media > Diseară. `id` = numele canalului din https://iptv-epg.org/files/epg-ro.xml
+# kind: sport = apare sus, la Sport; general = la Filme și emisiuni.
+- {id: PrimaSport1.ro, name: Prima Sport 1, kind: sport}
+- {id: PrimaSport2.ro, name: Prima Sport 2, kind: sport}
+- {id: PrimaSport3.ro, name: Prima Sport 3, kind: sport}
+- {id: PrimaSport4.ro, name: Prima Sport 4, kind: sport}
+- {id: PrimaSport5.ro, name: Prima Sport 5, kind: sport}
+- {id: DigiSport1.ro, name: Digi Sport 1, kind: sport}
+- {id: DigiSport2.ro, name: Digi Sport 2, kind: sport}
+- {id: DigiSport3.ro, name: Digi Sport 3, kind: sport}
+- {id: DigiSport4.ro, name: Digi Sport 4, kind: sport}
+- {id: Eurosport1.ro, name: Eurosport 1, kind: sport}
+- {id: Eurosport2.ro, name: Eurosport 2, kind: sport}
+- {id: TVRSport.ro, name: TVR Sport, kind: sport}
+- {id: PROTV.ro, name: Pro TV, kind: general}
+- {id: Antena1.ro, name: Antena 1, kind: general}
+- {id: PrimaTV.ro, name: Prima TV, kind: general}
+- {id: TVR1.ro, name: TVR 1, kind: general}
+- {id: TVR2.ro, name: TVR 2, kind: general}
