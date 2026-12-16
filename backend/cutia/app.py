@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .cache import cached
 from .settings import ROOT, Settings
-from .sources import calendar, camera, diacritics, epg, football, notes, server, gmail, iptv, karakeep, modal_credit, otto, outside, pdfunlock, phone, pihole, printer, studio, weather, youtube
+from .sources import calendar, camera, diacritics, epg, football, notes, server, gmail, iptv, karakeep, modal_credit, otto, outside, pdfunlock, phone, pihole, printer, spools, studio, weather, youtube
 
 settings = Settings.load()
 
@@ -22,14 +22,15 @@ async def _studio() -> dict:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    """Cifrele JcJ se notează la oră și când nu e nimeni pe pagină."""
+    """Cifrele JcJ se notează la oră, iar rolele de filament se urmăresc mereu, și când nu e nimeni pe pagină."""
     async def hourly():
         while True:
             await _studio()
             await asyncio.sleep(60 * 60)
-    task = asyncio.create_task(hourly())
+    tasks = [asyncio.create_task(hourly()), asyncio.create_task(spools.watch(settings))]
     yield
-    task.cancel()
+    for t in tasks:
+        t.cancel()
 
 
 app = FastAPI(title="Cutia", lifespan=lifespan)
@@ -67,6 +68,7 @@ async def home() -> dict:
     env = out.pop("outside")
     out["outside"] = outside.view(env["value"], datetime.now(timezone.utc))["notices"] if env["ok"] else []
     out["jcj_waiting"] = len(studio.waiting(settings) or [])
+    out["role"] = spools.current(settings)["notices"]
     out["shortcuts"] = settings.config("shortcuts")
     return out
 
@@ -163,6 +165,41 @@ async def radio_stream(idx: int):
 @app.get("/api/print3d")
 async def print3d() -> list:
     return settings.config("print3d")
+
+
+@app.get("/api/role")
+async def role_list() -> dict:
+    return spools.current(settings)
+
+
+def _role(change, *args) -> dict:
+    try:
+        change(settings, *args)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return spools.current(settings)
+
+
+@app.put("/api/role/{n}")
+async def role_set(n: str, grams: float = Body(..., embed=True)) -> dict:
+    return _role(spools.set_slot, n, grams)
+
+
+@app.post("/api/role/{n}/schimba")
+async def role_change(n: str, grams: float | None = Body(None), shelf_id: str | None = Body(None),
+                      keep_old: str | None = Body(None)) -> dict:
+    return _role(spools.change_slot, n, grams, shelf_id, keep_old)
+
+
+@app.put("/api/raft/{roll_id}")
+async def shelf_save(roll_id: str, name: str = Body(..., max_length=100), grams: float = Body(...),
+                     color: str = Body("", max_length=7)) -> dict:
+    return _role(spools.save_shelf, roll_id, name, grams, color)
+
+
+@app.delete("/api/raft/{roll_id}")
+async def shelf_delete(roll_id: str) -> dict:
+    return _role(spools.delete_shelf, roll_id)
 
 
 @app.get("/api/jocuri")

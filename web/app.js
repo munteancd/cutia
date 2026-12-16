@@ -2,8 +2,8 @@
 // când schimbi categoria).
 
 const ORDER = ["acasa", "notite", "calendar", "bookmarks", "unelte", "jocuri", "print3d", "sport", "media", "studio"];
-// file din Media care au adresa lor
-const ALIAS = { tv: "media", radio: "media" };
+// file din Media și 3D Print care au adresa lor
+const ALIAS = { tv: "media", radio: "media", role: "print3d" };
 const sections = new Map();
 const view = document.getElementById("view");
 const navList = document.getElementById("nav-list");

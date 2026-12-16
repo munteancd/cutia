@@ -147,6 +147,33 @@ button { font: inherit; color: inherit; }
 .map-src { font-size: 12px; } .map-src a { text-decoration: underline; }
 @media (max-width: 900px) { .out { grid-template-columns: minmax(0, 1fr); } }
 
+/* 3D Print > Rolele mele */
+.rolls { max-width: 760px; }
+.rolls h2 { margin-top: 24px; }
+.rolls h2:first-child { margin-top: 4px; }
+.roll { display: grid; grid-template-columns: 20px 22px minmax(110px, 1fr) 90px minmax(80px, 1.4fr); gap: 10px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.roll .ring { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); }
+.roll .left { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+.roll .bar { height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; }
+.roll .bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.roll.low .bar i { background: var(--warn); }
+.roll .acts, .roll form { grid-column: 3 / -1; }
+.roll .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.rolls .quiet { background: var(--panel); border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+.rolls .quiet:hover { background: var(--panel-2); }
+.rolls form { background: var(--panel); border-radius: 10px; padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.rolls form[hidden], .rolls form label[hidden] { display: none !important; }
+.rolls form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.rolls form label.tick { display: flex; align-items: center; width: 100%; }
+.rolls form input:not([type=checkbox]):not([type=color]), .rolls form select { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: var(--text); font: inherit; max-width: 190px; }
+.rolls form input[type=number] { width: 110px; }
+.rolls form input[type=color] { width: 44px; height: 38px; padding: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.rolls form .say { width: 100%; margin: 0; }
+.roll-log { list-style: none; padding: 0; margin: 0; }
+.roll-log li { display: grid; grid-template-columns: 1fr auto; gap: 12px; border-top: 1px solid var(--line); padding: 8px 0; }
+.roll-log li > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { .roll { grid-template-columns: 14px 22px 1fr auto; } .roll .bar { grid-column: 3 / -1; } }
+
 /* Studio JcJ */
 .jcj { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; max-width: 1100px; }
 .jcj-last { margin-bottom: 24px; }
