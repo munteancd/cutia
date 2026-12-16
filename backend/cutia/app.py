@@ -9,9 +9,9 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from .cache import cached
+from .cache import cached, peek
 from .settings import ROOT, Settings
-from .sources import calendar, camera, diacritics, epg, football, notes, server, gmail, iptv, karakeep, modal_credit, otto, outside, pdfunlock, phone, pihole, printer, spools, studio, weather, youtube
+from .sources import calendar, camera, diacritics, epg, football, notes, server, gmail, iptv, karakeep, modal_credit, otto, outside, parcels, pdfunlock, phone, pihole, printer, spools, studio, weather, youtube
 
 settings = Settings.load()
 
@@ -20,14 +20,27 @@ async def _studio() -> dict:
     return await cached("studio", 10 * 60, lambda: studio.fetch(settings), timeout=30)
 
 
+async def _colete() -> dict:
+    return await cached("colete", 9 * 60, lambda: parcels.fetch(settings), timeout=120)
+
+
+def _colete_view(events: list) -> dict:
+    return parcels.view(events, parcels.dismissed(settings), datetime.now(timezone.utc))
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    """Cifrele JcJ se notează la oră, iar rolele de filament se urmăresc mereu, și când nu e nimeni pe pagină."""
+    """Ce merge și când nu e nimeni pe pagină: cifrele JcJ (la oră), coletele (la 10 minute), rolele (mereu)."""
     async def hourly():
         while True:
             await _studio()
             await asyncio.sleep(60 * 60)
-    tasks = [asyncio.create_task(hourly()), asyncio.create_task(spools.watch(settings))]
+
+    async def mails():
+        while True:
+            await _colete()
+            await asyncio.sleep(10 * 60)
+    tasks = [asyncio.create_task(hourly()), asyncio.create_task(mails()), asyncio.create_task(spools.watch(settings))]
     yield
     for t in tasks:
         t.cancel()
@@ -68,6 +81,8 @@ async def home() -> dict:
     env = out.pop("outside")
     out["outside"] = outside.view(env["value"], datetime.now(timezone.utc))["notices"] if env["ok"] else []
     out["jcj_waiting"] = len(studio.waiting(settings) or [])
+    v = _colete_view(peek("colete") or [])  # prima citire a mailurilor durează; pagina nu o așteaptă
+    out["colete"] = {"ready": v["ready"], "way": v["way"]}
     out["role"] = spools.current(settings)["notices"]
     out["shortcuts"] = settings.config("shortcuts")
     return out
@@ -165,6 +180,32 @@ async def radio_stream(idx: int):
 @app.get("/api/print3d")
 async def print3d() -> list:
     return settings.config("print3d")
+
+
+@app.get("/api/colete")
+async def colete() -> dict:
+    env = await _colete()
+    if env["ok"]:
+        env["value"] = _colete_view(env["value"])
+    return env
+
+
+async def _took(uid: str, undo: bool) -> dict:
+    try:
+        parcels.dismiss(settings, uid, undo, datetime.now(timezone.utc))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return await colete()
+
+
+@app.put("/api/colete/{uid}/luat")
+async def colete_took(uid: str) -> dict:
+    return await _took(uid, False)
+
+
+@app.delete("/api/colete/{uid}/luat")
+async def colete_back(uid: str) -> dict:
+    return await _took(uid, True)
 
 
 @app.get("/api/role")

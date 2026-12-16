@@ -26,6 +26,11 @@ def envelope(ok: bool, value: Any = None, updated: str | None = None,
     return {"ok": ok, "value": value, "updated": updated, "stale": stale, "error": error}
 
 
+def peek(key: str) -> Any:
+    """Ultima valoare bună, fără să așteptăm sau să pornim ceva; None dacă nu e."""
+    return _store[key][1] if key in _store else None
+
+
 async def _refresh(key: str, fetch: Callable[[], Awaitable[Any]], timeout: float) -> None:
     try:
         value = await asyncio.wait_for(fetch(), timeout)

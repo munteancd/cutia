@@ -1,4 +1,5 @@
 import { api, esc, isShown, registerSection } from "../app.js";
+import { pin, until, when } from "./colete.js";
 
 const ZILE = ["duminică", "luni", "marți", "miercuri", "joi", "vineri", "sâmbătă"];
 const LUNI = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"];
@@ -30,12 +31,18 @@ function render(d) {
     ${sv.net ? `<div>${dot(!sv.net.up ? "bad" : sv.net.drops_today ? "warn" : "ok")}net: ${!sv.net.up ? "căzut" : sv.net.drops_today ? `${sv.net.drops_today} ${sv.net.drops_today === 1 ? "cădere" : "căderi"} azi` : "fără căderi azi"}</div>` : ""}`;
   const day = (when, evs) => evs.length ? `<div class="sub">${when}</div>` + evs.map(e => `<div>${e.time ? `<b>${e.time}</b> ` : ""}${esc(e.title)}</div>`).join("") : "";
   const agenda = !cal ? "" : (day("azi", cal.today) + day("mâine", cal.tomorrow)) || `<div class="sub">nimic azi și mâine</div>`;
+  const { ready = [], way = [] } = d.colete ?? {}, today = way.filter(x => x.today), later = way.length - today.length;
+  const parcels = !ready.length && !way.length ? "" : tile("Colete", `<a class="tile-link" href="#/colete">${
+    ready.map(x => `<div class="pc"><div>📦 ${esc(x.place ?? x.title)}</div><div>${pin(x.pin)}</div><div class="sub">${until(x.until)}</div></div>`).join("")}${
+    today.map(x => `<div class="pc"><div>🚚 ${when(x)}</div><div>${pin(x.pin)}</div><div class="sub">${esc(x.title)}</div></div>`).join("")}${
+    later ? `<div class="pc">${later === 1 ? `🚚 ${esc(way.find(x => !x.today).title)}<div class="sub">${when(way.find(x => !x.today)) || "pe drum"}</div>` : `🚚 ${later} pe drum`}</div>` : ""}</a>`, null, "wide");
   return [
     tile("Ora", `<div class="big" id="clock"></div><div class="sub" id="date"></div>`),
     tile(`<a href="#/calendar">Calendar</a>`, agenda, d.calendar),
     tile(`<a href="#/afara">Moșnița</a>`, w ? `<a class="tile-link" href="#/afara" title="Ieșim afară?"><div class="big">${Math.round(w.temp)}°</div><div class="sub">${esc(w.desc)} · ${Math.round(w.min)}°/${Math.round(w.max)}°</div>${
       (d.outside ?? []).map(n => `<div class="warn-text notice">⚠ ${esc(n)}</div>`).join("")}</a>` : "", d.weather),
-    tile("Gmail", g ? `<div class="big">${g.unread}</div><div class="sub">necitite</div>` : "", d.gmail),
+    tile("Gmail", g ? `<div class="big">${g.unread}</div><div class="sub">necitite · <a class="more" href="#/colete">colete</a></div>` : "", d.gmail),
+    parcels,
     tile("Otto", o ? `<div>${dot(o.up ? "ok" : "bad")}${o.up ? "merge" : esc(o.detail)}</div>` : "", d.otto),
     tile("Pi-hole", p ? `<div>${dot("ok")}${p.blocked_pct}% blocat</div>` : "", d.pihole),
     tile(`<a href="#/role">Imprimanta</a>`, printer + (d.role ?? []).map(n => `<a class="warn-text notice" href="#/role">${esc(n)}</a>`).join(""), d.printer, busy ? "wide" : ""),

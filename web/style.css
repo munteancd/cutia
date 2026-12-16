@@ -147,6 +147,22 @@ button { font: inherit; color: inherit; }
 .map-src { font-size: 12px; } .map-src a { text-decoration: underline; }
 @media (max-width: 900px) { .out { grid-template-columns: minmax(0, 1fr); } }
 
+/* Colete */
+.pin { font-family: ui-monospace, Consolas, monospace; font-size: 1.15em; letter-spacing: .12em; }
+.pc + .pc { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.tile .more { text-decoration: underline; }
+.parcels { max-width: 760px; }
+.parcel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; padding: 14px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.parcel ul { margin: 4px 0; padding-left: 18px; font-size: 14px; }
+.parcel .side { text-align: right; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.parcel .code .pin { font-size: 24px; }
+.parcel.old { padding: 8px 0; }
+.parcels h2:not(:first-child) { margin-top: 22px; }
+.parcels .quiet { background: var(--panel); border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; color: var(--text); }
+.parcels .quiet:hover { background: var(--panel-2); }
+.parcels details { margin-top: 22px; }
+@media (max-width: 700px) { .parcel:not(.old) { grid-template-columns: minmax(0, 1fr); } .parcel:not(.old) .side { text-align: left; align-items: flex-start; } }
+
 /* 3D Print > Rolele mele */
 .rolls { max-width: 760px; }
 .rolls h2 { margin-top: 24px; }

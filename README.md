@@ -26,6 +26,7 @@ După modificare pe server: `cd ~/cutia && git pull && systemctl --user restart 
 | Căsuță | Sursă |
 |---|---|
 | Vremea | Open-Meteo (Moșnița Veche) |
+| Colete | mailurile curierilor și magazinelor din Gmail, doar citire (Sameday, eMAG, FAN, Temu, 3DJake, AliExpress); PIN-urile nu ajung pe disc |
 | Rolele mele | starea imprimantei (`PRINTER_STATE`) și gramele din lista ei de fișiere, citite cu unealta lui Otto (`OTTO_PYTHON`, `OTTO_WORKSPACE`); ce scrii tu stă în `data/role.json` |
 | Studio JcJ | YouTube Data API (cheile lui Otto), comentariile din `pending.json`; răspunsurile pleacă prin unealta lui Otto (`JCJ_REPLY_*` în `.env`) |
 | Ieșim afară? | Open-Meteo (ploaie la 15 min, aer, polen), ANM (XML), radar RainViewer peste OpenStreetMap |
