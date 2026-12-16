@@ -1,8 +1,13 @@
-# Ligile din categoria Sport (ID-uri FotMob), în ordinea din pagină.
-- {id: 189, name: "Liga 1"}
-- {id: 9113, name: "Liga 2"}
-- {id: 47, name: "Premier League"}
-- {id: 55, name: "Serie A"}
-- {id: 87, name: "La Liga"}
-- {id: 53, name: "Ligue 1"}
-- {id: 54, name: "Bundesliga"}
+# Ligile din categoria Sport, în ordinea din pagină.
+# source: lpf (Liga 1) | prosport (Liga 2) | espn (orice altă ligă; code = codul ei din adresa ESPN, ex. ned.1)
+# voyo: competiția din adresa voyo.protv.ro/sport/football/competitie/…, pentru linkurile „Voyo"
+- {id: 189, name: "Liga 1", source: lpf}
+- {id: 9113, name: "Liga 2", source: prosport}
+- {id: 47, name: "Premier League", source: espn, code: eng.1, voyo: 3973-premier-league}
+- {id: 55, name: "Serie A", source: espn, code: ita.1}
+- {id: 87, name: "La Liga", source: espn, code: esp.1}
+- {id: 53, name: "Ligue 1", source: espn, code: fra.1, voyo: 4081-ligue-1}
+- {id: 54, name: "Bundesliga", source: espn, code: ger.1}
+- {id: 42, name: "Champions League", source: espn, code: uefa.champions}
+- {id: 73, name: "Europa League", source: espn, code: uefa.europa}
+- {id: 10216, name: "Conference League", source: espn, code: uefa.europa.conf}

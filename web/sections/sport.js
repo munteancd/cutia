@@ -1,14 +1,14 @@
 import { api, esc, registerSection } from "../app.js";
 
 // echipele lui, evidențiate în tabele și meciuri
-const FAV = ["Inter", "Barcelona", "CSM Reșița", "CSM Resita"];
+const FAV = ["Internazionale", "Barcelona", "CSM Reșița", "CSM Resita"];
 const isFav = name => FAV.some(f => name.includes(f));
 
 const ZILE = ["dum", "lun", "mar", "mie", "joi", "vin", "sâm"];
-function when(iso) {
+function when(iso, tbd) {
   const d = new Date(iso);
   const hh = d.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bucharest" });
-  return `${ZILE[d.getDay()]} ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")} · ${hh}`;
+  return `${ZILE[d.getDay()]} ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}${tbd ? "" : ` · ${hh}`}`;
 }
 
 function table(rows) {
@@ -17,14 +17,16 @@ function table(rows) {
   }</tbody></table>`;
 }
 
-function matches(list, title) {
+function matches(list, title, voyo) {
   if (!list.length) return "";
-  return `<h2>${title}</h2><div class="matches">${list.map(m => `
+  const all = voyo ? ` <a class="voyo" href="${esc(voyo)}" target="_blank" rel="noopener">▶ Live pe Voyo</a>` : "";
+  return `<h2>${title}${all}</h2><div class="matches">${list.map(m => `
     <div class="match ${isFav(m.home) || isFav(m.away) ? "fav" : ""}">
-      <span class="when">${m.live ? `<b class="live">LIVE</b>` : when(m.date)}</span>
+      <span class="when">${m.live ? `<b class="live">LIVE</b>` : when(m.date, m.tbd)}</span>
       <span class="t r">${esc(m.home)}</span>
       <span class="score">${m.score ?? "–"}</span>
-      <span class="t">${esc(m.away)}</span>
+      <span class="t">${esc(m.away)}</span>${m.voyo ? `
+      <a class="voyo" href="${esc(m.voyo)}" target="_blank" rel="noopener" title="Deschide meciul pe Voyo">▶ Voyo</a>` : ""}
     </div>`).join("")}</div>`;
 }
 
@@ -45,7 +47,7 @@ registerSection("sport", "Sport", "⚽", async el => {
     if (!env || !env.ok) { box.innerHTML = `<p class="sub">Sursa nu răspunde acum.</p>`; return; }
     const v = env.value;
     box.innerHTML = `<div class="sport-grid"><div>${table(v.standings)}</div>
-      <div>${matches(v.next, "Etapa următoare")}${matches(v.last, "Etapa trecută")}</div></div>`;
+      <div>${matches(v.next, "Etapa următoare", v.voyo)}${matches(v.last, "Etapa trecută")}</div></div>`;
   }
   el.querySelector("#lg-tabs").addEventListener("click", e => {
     const b = e.target.closest("button"); if (b) show(+b.dataset.id);

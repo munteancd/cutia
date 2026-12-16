@@ -137,8 +137,11 @@ button { font: inherit; color: inherit; }
 .match .r { text-align: right; }
 .match .score { text-align: center; font-weight: 650; }
 .live { color: var(--bad); }
+.voyo { background: var(--panel-2); border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; white-space: nowrap; color: var(--text); }
+.voyo:hover { background: var(--accent); color: #fff; }
+.match:has(.voyo) { grid-template-columns: 96px 1fr 40px 1fr auto; }
 @media (max-width: 900px) { .sport-grid { grid-template-columns: 1fr; } }
-@media (max-width: 700px) { .match { grid-template-columns: 1fr 40px 1fr; } .match .when { grid-column: 1 / -1; } }
+@media (max-width: 700px) { .match { grid-template-columns: 1fr 40px 1fr; } .match:has(.voyo) { grid-template-columns: 1fr 40px 1fr auto; } .match .when { grid-column: 1 / -1; } }
 
 /* radio */
 .stations { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-bottom: 20px; max-width: 920px; }

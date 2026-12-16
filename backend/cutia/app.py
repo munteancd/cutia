@@ -61,11 +61,12 @@ _live: set[int] = set()  # ligi cu un meci în desfășurare -> cache mai scurt
 
 @app.get("/api/football/{league_id}")
 async def league(league_id: int) -> dict:
-    if league_id not in {lg["id"] for lg in settings.config("leagues")}:
+    lg = next((x for x in settings.config("leagues") if x["id"] == league_id), None)
+    if lg is None:
         raise HTTPException(404, "ligă necunoscută")
     ttl = 2 * 60 if league_id in _live else 10 * 60
     env = await cached(f"football:{league_id}", ttl,
-                       lambda: football.fetch(settings, league_id), timeout=10)
+                       lambda: football.fetch(settings, lg), timeout=10)
     if env["ok"]:
         (_live.add if env["value"]["live"] else _live.discard)(league_id)
     return env

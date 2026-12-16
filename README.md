@@ -14,7 +14,7 @@ Design: `docs/superpowers/specs/`, plan: `docs/superpowers/plans/`.
 | scurtătură pe Acasă | `config/shortcuts.yaml` |
 | stație de radio | `config/radio.yaml` (http:// trece singur prin server) |
 | card la 3D Print | `config/print3d.yaml` + poza în `web/img/print3d/` |
-| ligă la Sport | `config/leagues.yaml` (ID-ul ligii de pe fotmob.com) |
+| ligă la Sport | `config/leagues.yaml` (o ligă nouă = `source: espn` + codul ESPN) |
 | canal cu plată de ascuns la TV | `config/tv_exclude.yaml` |
 | unealtă nouă | `web/tools/<id>.js` + o linie în `web/tools/index.js` |
 
@@ -33,7 +33,7 @@ După modificare pe server: `cd ~/cutia && git pull && systemctl --user restart 
 | YouTube | tokenurile OAuth ale lui Otto (`~/.hermes/.env`) |
 | Modal | `modal billing report` luna asta; rămas = 30 $ − cheltuit |
 | Bookmarks | Karakeep (:3010), pe listele de acolo |
-| Sport | FotMob (toate 7 ligile; ESPN n-are Liga 2 și are Liga 1 pe sezonul trecut) |
+| Sport | lpf.ro (Liga 1), liga2.prosport.ro (Liga 2), ESPN (restul, cu cupele europene); FotMob și-a închis API-ul. Linkuri spre reluările de pe Voyo la Premier League și Ligue 1 |
 | TV | lista publică iptv-org, fără canale cu plată și fără stream-uri http |
 
 O sursă căzută nu strică pagina: căsuța ei devine gri, sau arată ultima valoare bună marcată „veche”.
