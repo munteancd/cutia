@@ -231,4 +231,15 @@ async def pdf_unlock(request: Request) -> Response:
     return Response(out, media_type="application/pdf", headers={"X-Was-Encrypted": "1" if was else "0"})
 
 
-app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")
+class FreshStatic(StaticFiles):
+    """Browserul întreabă de fiecare dată dacă fișierul s-a schimbat (304 dacă nu).
+
+    Altfel, după un update, ține pagina veche și o amestecă cu fișiere noi."""
+
+    async def get_response(self, path, scope):
+        r = await super().get_response(path, scope)
+        r.headers["Cache-Control"] = "no-cache"
+        return r
+
+
+app.mount("/", FreshStatic(directory=ROOT / "web", html=True), name="web")
