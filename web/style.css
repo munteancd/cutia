@@ -423,3 +423,24 @@ button { font: inherit; color: inherit; }
 .snd-gap { flex: 1; }
 .snd-fmt { margin-top: 10px; }
 #s-gapbox { margin: 6px 0; }
+
+/* Instrumente */
+.ins { max-width: 1080px; }
+.ins-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.ins-bar > span { flex: 1; }
+.ins-bar h1, .ins-bar .tabs { margin: 0; }
+.ins-b { background: var(--panel); border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; color: var(--muted); }
+.ins-b.on { background: var(--accent); color: #fff; }
+.ins .tabs button:disabled { opacity: .35; cursor: default; }
+#i-go { min-width: 130px; padding: 7px 16px; }
+#i-cv { display: block; width: 100%; border-radius: 14px; background: #0f1114; cursor: pointer; touch-action: manipulation; }
+#i-now { min-height: 46px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: 19px; text-align: center; }
+#i-now b { font-size: 26px; }
+#i-now small { color: var(--muted); font-size: 15px; }
+#i-sheet { background: var(--panel); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; }
+#i-sheet:empty { display: none; }
+#i-sheet div { display: flex; flex-wrap: wrap; gap: 2px; }
+#i-sheet button { background: none; border: 0; border-radius: 7px; padding: 2px 4px 4px; min-width: 34px; font-size: 17px; line-height: 1.1; cursor: pointer; }
+#i-sheet button i { display: block; height: 9px; font: 13px/9px system-ui; }
+#i-sheet button.past { color: #6b727c; }
+#i-sheet button.cur { background: var(--accent); color: #fff; }

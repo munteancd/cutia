@@ -1,7 +1,7 @@
 // Shell-ul: meniul, rutarea pe #/<id> și playerul comun (radioul nu se oprește
 // când schimbi categoria).
 
-const ORDER = ["acasa", "notite", "calendar", "bookmarks", "unelte", "jocuri", "print3d", "sport", "media", "studio"];
+const ORDER = ["acasa", "notite", "calendar", "bookmarks", "unelte", "instrumente", "jocuri", "print3d", "sport", "media", "studio"];
 // file din Media și 3D Print care au adresa lor
 const ALIAS = { tv: "media", radio: "media", role: "print3d" };
 const sections = new Map();

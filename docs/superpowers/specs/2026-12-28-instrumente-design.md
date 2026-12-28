@@ -1,6 +1,6 @@
 # Instrumente în Cutia
 
-Stare: propus, așteaptă aprobarea lui Cristi.
+Stare: aprobat de Cristi pe 28 dec 2026, cu strumming-ul adăugat de el.
 
 ## De ce
 Cristi are kalimba, orgă mică, muzicuță, ukulele, chitară și ocarină. A exersat de-a lungul timpului, dar nu poate cânta singur o melodie. Vrea să vadă ce apasă și ce lovește și să învețe instrumentele, cu melodii vechi și cunoscute. Întâi pe PC.
@@ -30,6 +30,8 @@ O melodie se scrie o singură dată: note cu durate, acorduri pe măsuri, tempo.
 | Ocarină Alto C, 12 găuri | A4–F6 | găuri acoperite/libere, față și spate, plus notele următoare |
 
 La ukulele și chitară se alege între „Acorduri” și „Melodie”.
+
+**Strumming (cerut de el):** la „Acorduri”, fiecare melodie are modelul ei de bătăi, desenat pe timpi sub acord: ↓ jos, ↑ sus, gol = mâna trece fără să atingă corzile (de ex. ↓ ↓↑ ↑↓↑). Săgeata curentă se aprinde în ritm, odată cu corzile lovite. La Pas cu pas mergi bătaie cu bătaie. Poți alege și un model mai simplu (doar ↓ pe fiecare timp) până prinzi schimbatul acordurilor.
 
 **Microfon:** la note simple (kalimba, orgă, muzicuță, ocarină, melodie pe corzi). La acorduri mergi mai departe cu Space sau mouse.
 

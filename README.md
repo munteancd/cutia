@@ -18,6 +18,8 @@ Design: `docs/superpowers/specs/`, plan: `docs/superpowers/plans/`.
 | canal la Media > Diseară | `config/epg.yaml` |
 | canal cu plată de ascuns la TV | `config/tv_exclude.yaml` |
 | unealtă nouă | `web/tools/<id>.js` + o linie în `web/tools/index.js` |
+| instrument nou | `web/instrumente/<id>.js` + o linie în `web/sections/instrumente.js` |
+| melodie nouă | un bloc în `web/instrumente/melodii.js`, verificat după o partitură |
 
 După modificare pe server: `cd ~/cutia && git pull && systemctl --user restart cutia`.
 
