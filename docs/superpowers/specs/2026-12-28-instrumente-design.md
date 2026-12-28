@@ -33,7 +33,7 @@ La ukulele și chitară se alege între „Acorduri” și „Melodie”.
 
 **Strumming (cerut de el):** la „Acorduri”, fiecare melodie are modelul ei de bătăi, desenat pe timpi sub acord: ↓ jos, ↑ sus, gol = mâna trece fără să atingă corzile (de ex. ↓ ↓↑ ↑↓↑). Săgeata curentă se aprinde în ritm, odată cu corzile lovite. La Pas cu pas mergi bătaie cu bătaie. Poți alege și un model mai simplu (doar ↓ pe fiecare timp) până prinzi schimbatul acordurilor.
 
-**Microfon:** la note simple (kalimba, orgă, muzicuță, ocarină, melodie pe corzi). La acorduri mergi mai departe cu Space sau mouse.
+**Microfon:** la note simple (kalimba, orgă, muzicuță, ocarină, melodie pe corzi). La acorduri aude doar că ai lovit corzile (ca să nu iei mâna de pe chitară), nu verifică acordul.
 
 ## Etape (fiecare intră în Cutia când e gata)
 1. Categoria, kalimba din probă rescrisă curat, orga, 7 melodii.
@@ -55,3 +55,6 @@ Auld Lang Syne, Oda bucuriei, When the Saints, Amazing Grace, House of the Risin
 
 ## Lăsat la constructor
 Fișiere separate pentru melodii, desenul fiecărui instrument, recunoașterea sunetului și mersul melodiei, ca un instrument nou să însemne un fișier nou. Tot în browser, fără server.
+
+## Stadiu
+Etapele 1 și 2 făcute pe 28 dec 2026. House of the Rising Sun are doar acorduri: melodia n-am găsit-o într-o partitură. Rămâne etapa 3.

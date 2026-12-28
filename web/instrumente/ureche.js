@@ -10,7 +10,7 @@ const strength = (buf, rate, hz) => {
   for (let i = 0; i < WIN; i++) { const s = buf[i] * hann[i] + k * a - b; b = a; a = s; }
   return Math.sqrt(Math.max(0, a * a + b * b - k * a * b)) * 4 / WIN;
 };
-const rms = buf => { let s = 0; for (let i = WIN - 512; i < WIN; i++) s += buf[i] * buf[i]; return Math.sqrt(s / 512); };
+const rms = (buf, from = WIN - 512, to = WIN) => { let s = 0; for (let i = from; i < to; i++) s += buf[i] * buf[i]; return Math.sqrt(s / (to - from)); };
 
 // keys = notele instrumentului (midi). harmonics = sunet bogat (orgă, corzi): o notă aude și octava ei,
 // deci dacă sună destul și cea de jos, aceea e nota cântată.
@@ -37,5 +37,17 @@ export function makeEar(keys, { harmonics = false } = {}) {
     past.push({ t: now, loud, lv: levels(buf, rate) });
     past = past.filter(p => p.t > now - 0.12);
     return -1;
+  };
+}
+
+// La acorduri nu verificăm ce acord e, doar că ai lovit corzile: 0 = o lovitură, -1 = nimic nou.
+// Fereastra e lungă (43 ms) fiindcă la corzile groase una scurtă numără aceeași bătaie de două ori.
+export function makeTap() {
+  let quietUntil = 0;
+  return (buf, rate, now) => {
+    const loud = rms(buf, WIN / 2, WIN), before = rms(buf, 0, WIN / 2);
+    if (now <= quietUntil || loud < 0.012 || loud < before * 1.25) return -1;
+    quietUntil = now + 0.14;
+    return 0;
   };
 }

@@ -444,3 +444,14 @@ button { font: inherit; color: inherit; }
 #i-sheet button i { display: block; height: 9px; font: 13px/9px system-ui; }
 #i-sheet button.past { color: #6b727c; }
 #i-sheet button.cur { background: var(--accent); color: #fff; }
+.ins [hidden] { display: none !important; }
+#i-sheet.chords div { gap: 6px; margin-bottom: 6px; }
+#i-sheet.chords button { background: var(--panel-2); min-width: 92px; padding: 6px 10px; text-align: left; }
+#i-sheet.chords button b { display: block; font-size: 19px; }
+#i-sheet.chords button i { height: auto; font: 15px/1.2 system-ui; letter-spacing: 2px; color: var(--muted); }
+#i-sheet.chords button.cur { background: var(--accent); }
+#i-sheet.chords button.cur i { color: #fff; }
+#i-extra { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0; }
+#i-extra figure { margin: 0; background: var(--panel); border-radius: 10px; padding: 8px 10px; text-align: center; }
+#i-extra figcaption { color: var(--muted); font-size: 13px; }
+#i-extra figcaption b { color: var(--text); font-size: 16px; }
