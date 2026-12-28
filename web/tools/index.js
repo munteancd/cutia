@@ -24,5 +24,6 @@ import { ascunde, sageti } from "./capturi.js";
 import qrcitire from "./qrcitire.js";
 import deblocare from "./deblocare.js";
 import video from "./video.js";
+import sunet from "./sunet.js";
 
-export const TOOLS = [costprint, semnatura, pozepdf, paginipdf, deblocare, micsoreaza, poze, curat, ascunde, sageti, filigran, restaurare, pozaact, vector, video, ocr, qr, qrcitire, diacritice, salariu, tva, zile, procente, timer, unitati];
+export const TOOLS = [costprint, semnatura, pozepdf, paginipdf, deblocare, micsoreaza, poze, curat, ascunde, sageti, filigran, restaurare, pozaact, vector, video, sunet, ocr, qr, qrcitire, diacritice, salariu, tva, zile, procente, timer, unitati];

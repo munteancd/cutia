@@ -412,3 +412,14 @@ button { font: inherit; color: inherit; }
 .cost-in td:last-child { white-space: nowrap; }
 .cost-in td { text-align: left; }
 .tool-form .cost-in input[type=number] { width: 80px; }
+
+/* unealta Sunet */
+.snd { background: var(--panel); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.snd-top b { overflow-wrap: anywhere; }
+.snd canvas { display: block; width: 100%; height: 72px; margin: 8px 0; cursor: pointer; touch-action: pan-y; }
+.snd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.snd-bar button { background: var(--panel-2); border: 0; border-radius: 6px; min-width: 34px; height: 34px; cursor: pointer; }
+.tool-form .snd-bar input[type=number] { width: 76px; padding: 7px 8px; }
+.snd-gap { flex: 1; }
+.snd-fmt { margin-top: 10px; }
+#s-gapbox { margin: 6px 0; }
