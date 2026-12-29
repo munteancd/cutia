@@ -459,3 +459,8 @@ button { font: inherit; color: inherit; }
 #i-ear { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; color: var(--muted); font-size: 14px; }
 #i-ear i { width: 140px; height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; }
 #i-ear b { display: block; height: 100%; width: 0; background: #3fbf5a; }
+#i-sheet u { position: relative; display: inline-block; line-height: 1; margin: 3px 0 5px; text-decoration: none; }
+#i-sheet u::after { position: absolute; left: 50%; transform: translateX(-50%); font-size: 11px; line-height: 4px; white-space: nowrap; }
+#i-sheet u.jos::after { content: "•"; bottom: -4px; }
+#i-sheet u.sus::after { content: "•"; top: -3px; }
+#i-sheet u.sus2::after { content: "••"; top: -3px; }

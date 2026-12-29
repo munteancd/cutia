@@ -76,13 +76,15 @@ for (const i of STR) {
 const { makeBlow } = await import(at("ureche")), MUZ = (await import(at("muzicuta"))).default, OCA = (await import(at("ocarina"))).default;
 assert.deepEqual([MUZ.keys.length, OCA.keys.length, new Set(MUZ.keys.map(k => k.midi)).size], [24, 21, 24]);
 assert.deepEqual([MUZ.keys[8].midi, MUZ.keys[2].midi, MUZ.keys[14].midi, MUZ.keys[20].midi], [72, 60, 84, 96]); // cei patru Do: 9, 3, 15, 21
+// cifrele tipărite pe muzicuța lui, de la stânga (. = punct jos, ' = punct sus)
+assert.equal(MUZ.keys.map(k => k.num + ".".repeat(k.down) + "'".repeat(k.up)).join(" "), "5. 2. 1. 4. 3. 6. 5. 7. 1 2 3 4 5 6 1' 7 3' 2' 5' 4' 1'' 6' 3'' 7'");
 assert.ok(MUZ.keys.every(k => k.blow === [0, 4, 7].includes(k.midi % 12)), "sufli Do-Mi-Sol, tragi restul");
 assert.equal(new Set(OCA.keys.map(k => [...k.closed].sort().join())).size, 21, "fiecare notă are digitația ei");
 const scale = OCA.keys.filter(k => k.midi >= 72 && ![1, 3, 6, 8, 10].includes(k.midi % 12));
 scale.forEach((k, i) => assert.equal(k.closed.size, 10 - [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10][i], `${k.name}: urcând ridici câte un deget`));
 for (const s of SONGS) {
-  const m = fit(s, MUZ.keys), o = OCA.events(s), sharp = s.notes.some(n => [6, 8].includes(n.midi % 12));
-  assert.equal(!!m, s.notes.length > 0 && !sharp, `${s.name} pe muzicuță`); if (m) assert.equal(m.shift, 0);
+  const m = MUZ.events(s), o = OCA.events(s), sharp = s.notes.some(n => [6, 8].includes(n.midi % 12));
+  assert.equal(!!m, s.notes.length > 0 && !sharp, `${s.name} pe muzicuță`); if (m) console.log(`${s.name} / Muzicuță: mutat ${MUZ.keys[m[0].key].midi - s.notes[0].midi}, pe cifrele fără punct ${m.filter(n => !MUZ.keys[n.key].up && !MUZ.keys[n.key].down).length} din ${m.length}`);
   assert.equal(!!o, s.notes.length > 0, `${s.name} pe ocarină`);
   if (o) console.log(`${s.name} / Ocarină: mutat ${OCA.keys[o[0].key].midi - s.notes[0].midi}, semitonuri ${o.filter(n => OCA.keys[n.key].name.includes("♯")).length} din ${o.length}`);
 }
