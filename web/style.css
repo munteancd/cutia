@@ -467,3 +467,28 @@ button { font: inherit; color: inherit; }
 #i-sheet button.out { opacity: .3; }
 #i-lvl { color: var(--muted); font-weight: 600; }
 #i-now { min-height: 38px; }
+
+/* karaoke */
+#k-songs small { opacity: .65; }
+#k-go { min-width: 130px; }
+#k-stage { background: #0f1114; border-radius: 14px; padding: 34px 20px 24px; text-align: center; min-height: 250px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+#k-stage p { margin: 0; }
+#k-now { position: relative; font-size: clamp(26px, 4.4vw, 50px); font-weight: 700; line-height: 1.25; min-height: 1.25em; }
+#k-now::before { content: attr(data-wait); position: absolute; left: 0; right: 0; top: -26px; font-size: 18px; letter-spacing: 8px; color: #ffc857; }
+#k-now span { --p: 0%; background: linear-gradient(90deg, #ffc857 var(--p), #f2f4f7 var(--p)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#k-next { font-size: clamp(18px, 2.4vw, 27px); color: #a8b0bb; min-height: 1.3em; }
+#k-next2 { font-size: clamp(16px, 2vw, 22px); color: #667; min-height: 1.3em; }
+.k-seek { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.k-seek input { flex: 1; min-width: 0; accent-color: var(--accent); }
+#k-msg { min-height: 22px; }
+.k-set { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; background: var(--panel); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
+.k-set[hidden] { display: none; }
+.k-set .ins-b { background: var(--panel-2); text-decoration: none; }
+.k-set label { display: flex; align-items: center; gap: 8px; }
+.k-set input { accent-color: var(--accent); width: 150px; }
+.k-set b { display: inline-block; min-width: 58px; text-align: center; }
+#k-sheet { background: var(--panel); border-radius: 12px; padding: 8px; max-height: 300px; overflow-y: auto; margin-bottom: 10px; }
+#k-sheet:empty { display: none; }
+#k-sheet button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 7px; padding: 5px 10px; cursor: pointer; font-size: 16px; }
+#k-sheet button:hover { background: var(--panel-2); }
+#k-sheet button.cur { background: var(--accent); color: #fff; }

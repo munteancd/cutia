@@ -6,12 +6,12 @@ import httpx
 from urllib.parse import unquote
 
 from fastapi import Body, FastAPI, HTTPException, Request
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from .cache import cached, peek
 from .settings import ROOT, Settings
-from .sources import calendar, camera, diacritics, epg, football, notes, server, gmail, iptv, karakeep, modal_credit, otto, outside, parcels, pdfunlock, phone, pihole, printer, spools, studio, weather, youtube
+from .sources import calendar, camera, diacritics, epg, football, notes, server, gmail, iptv, karakeep, karaoke, modal_credit, otto, outside, parcels, pdfunlock, phone, pihole, printer, spools, studio, weather, youtube
 
 settings = Settings.load()
 
@@ -366,6 +366,19 @@ async def pdf_unlock(request: Request) -> Response:
     except Exception as e:
         raise HTTPException(400, f"PDF-ul nu se poate deschide ({type(e).__name__})")
     return Response(out, media_type="application/pdf", headers={"X-Was-Encrypted": "1" if was else "0"})
+
+
+@app.get("/api/karaoke")
+def karaoke_songs() -> list[dict]:
+    return karaoke.songs()
+
+
+@app.get("/api/karaoke/{song}/{name}")
+def karaoke_file(song: str, name: str) -> FileResponse:
+    path = karaoke.file(song, name)
+    if not path:
+        raise HTTPException(404, "nu există")
+    return FileResponse(path, media_type="audio/mp4" if name.endswith(".m4a") else None, headers={"Cache-Control": "no-cache"})
 
 
 class FreshStatic(StaticFiles):
