@@ -1,12 +1,13 @@
-// Ocarină alto în Do, cu 12 găuri (La4 … Fa6). Văzută ca atunci când cânți: muștiucul spre tine, mâna stângă la stânga.
+// Ocarină alto în Do, cu 12 găuri (La4 … Fa6). Văzută ca atunci când cânți: muștiucul spre tine. Mâna stângă vine pe
+// dedesubt, deci de la capătul din stânga: arătător, mijlociu, inelar, mic. Dreapta vine pe deasupra: arătătorul lângă muștiuc, micul la vârf.
 // Digitația e cea obișnuită (asiatică), luată la fel din două tabele; semitonurile pot diferi puțin de la o ocarină la alta.
 import { fit } from "./melodii.js";
 const NOTE = ["Do", "Do♯", "Re", "Re♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "La♯", "Si"];
 // găurile: L = stânga, R = dreapta; p mic, r inelar, m mijlociu, i arătător, t mare, s = gaura mică de lângă mijlociu
-const HOLE = {
-  Lp: [66, 112, 15, "mic"], Lr: [116, 86, 15, "inelar"], Lm: [168, 76, 15, "mijlociu"], Li: [220, 80, 15, "arătător"],
-  Ri: [342, 80, 15, "arătător"], Rm: [394, 80, 15, "mijlociu"], Rr: [446, 88, 15, "inelar"], Rp: [496, 106, 13, "mic"],
-  Ls: [168, 42, 8, ""], Rs: [394, 48, 8, ""], Lt: [130, 236, 17, "mare stâng"], Rt: [432, 236, 17, "mare drept"],
+const HOLE = { // x, y, raza, numele, unde stă numele (în jos dacă e pozitiv)
+  Li: [44, 115, 13, "arătător", 26], Lm: [110, 119, 15, "mijlociu", -24], Lr: [184, 87, 15, "inelar", 27], Lp: [250, 47, 14, "mic", 26],
+  Ri: [285, 166, 15, "arătător", 27], Rm: [339, 101, 15, "mijlociu", 27], Rr: [408, 63, 15, "inelar", 27], Rp: [480, 46, 13, "mic", 25],
+  Ls: [126, 148, 8, "", 0], Rs: [321, 72, 8, "", 0], Lt: [62, 236, 18, "mare stâng", 32], Rt: [430, 236, 18, "mare drept", 32],
 };
 const FULL = { Lp: "micul stâng", Lr: "inelarul stâng", Lm: "mijlociul stâng", Li: "arătătorul stâng", Lt: "degetul mare stâng", Rt: "degetul mare drept",
   Ri: "arătătorul drept", Rm: "mijlociul drept", Rr: "inelarul drept", Rp: "micul drept", Ls: "găurica stângă", Rs: "găurica dreaptă" };
@@ -24,33 +25,32 @@ const cost = m => ([1, 3, 6, 8, 10].includes(m % 12) ? 1 : 0) + (m < 72 ? 0.6 : 
 const shifts = song => Array.from({ length: 29 }, (_, i) => i - 4)
   .map(t => [t, song.notes.reduce((c, n) => c + (n.midi + t < 69 || n.midi + t > 89 ? 1e6 : cost(n.midi + t)), 0) / song.notes.length]).sort((a, b) => a[1] - b[1]).map(t => t[0]);
 
-const body = (g, k) => { // conturul, în unitățile desenului (620 × 270)
-  g.beginPath(); g.moveTo(24, 104); g.bezierCurveTo(30, 34, 130, 8, 230, 16); g.bezierCurveTo(360, 22, 520, 50, 584, 88); g.bezierCurveTo(604, 100, 602, 118, 582, 126);
-  g.bezierCurveTo(500, 152, 400, 164, 318, 168); g.lineTo(306, 214); g.quadraticCurveTo(278, 222, 250, 214); g.lineTo(238, 170); g.bezierCurveTo(120, 170, 20, 160, 24, 104); g.closePath();
-};
+// conturul, după poza ocarinei lui, în unitățile desenului (620 × 290)
+const SHAPE = "M12 110C14 70 70 55 138 45C210 36 330 24 414 14C480 7 540 3 566 5C600 8 614 30 593 41C560 58 520 72 483 93C440 116 410 138 386 159C340 200 300 225 278 280Q224 290 168 280C166 250 158 240 138 221C118 200 60 175 28 145C16 134 11 122 12 110Z";
+let shape = null;
 function picture(g, k, { x, y, s, big, was, pulse = 0, tint }) {
   g.save(); g.translate(x, y); g.scale(s, s);
-  const glaze = g.createLinearGradient(0, 10, 0, 215); glaze.addColorStop(0, "#3a7f8c"); glaze.addColorStop(1, "#173f4b");
-  body(g); g.fillStyle = glaze; g.fill(); if (tint) { g.globalAlpha = tint[1]; g.fillStyle = tint[0]; g.fill(); g.globalAlpha = 1; }
-  g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 2; g.stroke();
-  for (const [id, [hx, hy, r, name]] of Object.entries(HOLE)) {
+  const glaze = g.createLinearGradient(0, 10, 0, 215); glaze.addColorStop(0, "#1c6ea6"); glaze.addColorStop(1, "#0f4672");
+  shape ??= new Path2D(SHAPE); g.fillStyle = glaze; g.fill(shape); if (tint) { g.globalAlpha = tint[1]; g.fillStyle = tint[0]; g.fill(shape); g.globalAlpha = 1; }
+  g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 2; g.stroke(shape);
+  for (const [id, [hx, hy, r, name, off]] of Object.entries(HOLE)) {
     const shut = k.closed.has(id), moved = was && was.closed.has(id) !== shut, under = id[1] === "t";
     g.beginPath(); g.arc(hx, hy, r, 0, 7); g.fillStyle = shut ? SHUT : "#07141a"; g.fill();
     g.lineWidth = 2.5; g.strokeStyle = shut ? "#7a4a12" : "#9fb6bc"; g.stroke();
     if (moved && big) { g.globalAlpha = 0.65 + 0.35 * pulse; g.strokeStyle = CHANGED; g.lineWidth = 3.5; g.beginPath(); g.arc(hx, hy, r + 5, 0, 7); g.stroke(); g.globalAlpha = 1; }
-    if (big && name) { g.fillStyle = under ? "#c9ced6" : "rgba(255,255,255,.85)"; g.font = "600 12px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(name, hx, hy + r + 13); }
+    if (big && name) { g.fillStyle = under ? "#c9ced6" : "rgba(255,255,255,.85)"; g.font = "600 12px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(name, hx, hy + off); }
   }
   g.restore();
 }
 function small(k) { // aceeași poză, ca SVG, pentru lista de note de exersat pe mut
   const c = Object.entries(HOLE).map(([id, [x, y, r]]) => `<circle cx="${x}" cy="${y}" r="${r + 5}" fill="${k.closed.has(id) ? SHUT : "#07141a"}" stroke="#9fb6bc" stroke-width="4"/>`).join("");
-  return `<figure><svg viewBox="10 0 600 262" width="138" height="60" role="img" aria-label="${k.name}"><path d="M24 104C30 34 130 8 230 16C360 22 520 50 584 88C604 100 602 118 582 126C500 152 400 164 318 168L306 214Q278 222 250 214L238 170C120 170 20 160 24 104Z" fill="#2b6673"/>${c}</svg><figcaption><b>${label(k)}</b></figcaption></figure>`;
+  return `<figure><svg viewBox="0 0 620 292" width="138" height="65" role="img" aria-label="${k.name}"><path d="${SHAPE}" fill="#1a5f91"/>${c}</svg><figcaption><b>${label(k)}</b></figcaption></figure>`;
 }
 
 const view = {
   id: "ocarina", name: "Ocarină", icon: "🏺", keys, harmonics: false, sustain: true, tapAny: true, roll: 176, body: 310,
   voice: [[1, 0.26], [2, 0.012], [3, 0.006]],
-  legend: "Portocaliu = gaură acoperită, negru = liberă; inelul alb = degetul care se mută față de nota dinainte. Cele două de jos sunt găurile de dedesubt, pentru degetele mari. Do’ = octava de sus. Clic oriunde pe ocarină = ai cântat nota.",
+  legend: "Portocaliu = gaură acoperită, negru = liberă; inelul alb = degetul care se mută față de nota dinainte. Mâna stângă vine pe dedesubt, dreapta pe deasupra. Cele două cercuri din afara ocarinei sunt găurile din spate, pentru degetele mari. Do’ = octava de sus. Clic oriunde pe ocarină = ai cântat nota.",
   events(song) {
     const r = fit(song, keys, song.notes.length ? shifts(song) : []);
     return r && r.notes.map((n, i, a) => ({ ...n, prev: a[i - 1]?.key }));
@@ -64,8 +64,8 @@ const view = {
   short: k => label(k),
   extra: song => [...new Set(view.events(song).map(n => n.key))].sort((a, b) => a - b).map(i => small(keys[i])).join(""),
   layout(W) {
-    const side = W > 720, s = Math.min(1.06, (side ? W * 0.66 : W - 8) / 620);
-    return { W, lane: 40, x0: 0, x1: W, s, bx: side ? 0 : (W - 620 * s) / 2, by: (290 - 270 * s) / 2, side };
+    const side = W > 720, s = Math.min(1.02, (side ? W * 0.66 : W - 8) / 620);
+    return { W, lane: 40, x0: 0, x1: W, s, bx: side ? 0 : (W - 620 * s) / 2, by: (306 - 290 * s) / 2, side };
   },
   at(L, x, y) { return x > L.bx && x < L.bx + 620 * L.s && y > 0 && y < 290 ? this.want ?? -1 : -1; },
   // notele curg de la dreapta la stânga, mai sus = mai înalt

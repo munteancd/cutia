@@ -1,7 +1,7 @@
 // Rulat de test_instrumente.py cu node: melodiile și recunoașterea notelor, pe sunete simulate.
 import assert from "node:assert/strict";
 const at = f => new URL(`../../web/instrumente/${f}.js`, import.meta.url);
-const { SONGS, fit } = await import(at("melodii")), { WIN, makeEar } = await import(at("ureche"));
+const { SONGS, fit } = await import(at("melodii")), { LONG, WIN, makeWatch } = await import(at("ureche"));
 const INSTR = [(await import(at("kalimba"))).default, (await import(at("orga"))).default];
 const STR = [(await import(at("chitara"))).default, (await import(at("ukulele"))).default], { makeTap } = await import(at("ureche"));
 
@@ -39,27 +39,6 @@ for (const i of STR) for (const [name, { frets, fingers }] of Object.entries(i.c
 }
 
 const rate = 48000;
-function hear(inst, seq, gap) {
-  const n = Math.round(rate * (0.9 + seq.length * gap)), x = new Float32Array(n), ear = makeEar(inst.keys, inst), out = [];
-  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 1073741823.5 - 1;
-  for (let i = 0; i < n; i++) x[i] = rnd() * 0.001;
-  seq.forEach((k, j) => {
-    const s = Math.round(rate * (0.4 + j * gap)), hz = 440 * 2 ** ((inst.keys[k].midi - 69) / 12);
-    for (let i = s; i < Math.min(n, s + rate * 2); i++) for (const [m, v, d] of inst.voice)
-      x[i] += 0.35 * v * Math.min(1, (i - s) / 150) * Math.exp(-6 * (i - s) / rate / d) * Math.sin(2 * Math.PI * hz * m * (i - s) / rate);
-  });
-  for (let e = WIN; e < n; e += 720) { const k = ear(x.subarray(e - WIN, e), rate, e / rate); if (k >= 0) out.push(k); }
-  return out;
-}
-for (const i of INSTR) {
-  const all = i.keys.map((_, k) => k), song = fit(SONGS[0], i.keys).notes.map(n => n.key).slice(0, 28);
-  assert.deepEqual(hear(i, song, 0.5), song, `${i.name}: melodie`);
-  assert.deepEqual(hear(i, all, 0.5), all, `${i.name}: toate notele`);
-}
-for (const i of STR) {
-  const v = i.views[1], song = v.events(SONGS[0]).map(n => n.key).slice(0, 28);
-  assert.deepEqual(hear(v, song, 0.5), song, `${i.name}: melodie la microfon`);
-}
 // bătăi peste corzi care încă sună: câte lovituri, atâtea auzite
 for (const i of STR) {
   const v = i.views[0], ev = v.events(SONGS[0], { easy: false }).slice(0, 24), beat = 60 / (SONGS[0].bpm * 0.75), t0 = ev[0].at;
@@ -73,7 +52,7 @@ for (const i of STR) {
   assert.ok(Math.abs(n - ev.length) <= 2, `${i.name}: ${n} din ${ev.length} bătăi`);
 }
 // suflătorii: muzicuța cu tremol, ocarina aproape fluierat; legat (fără pauză), cu note repetate și toate notele
-const { makeBlow } = await import(at("ureche")), MUZ = (await import(at("muzicuta"))).default, OCA = (await import(at("ocarina"))).default;
+const MUZ = (await import(at("muzicuta"))).default, OCA = (await import(at("ocarina"))).default;
 assert.deepEqual([MUZ.keys.length, OCA.keys.length, new Set(MUZ.keys.map(k => k.midi)).size], [24, 21, 24]);
 assert.deepEqual([MUZ.keys[8].midi, MUZ.keys[2].midi, MUZ.keys[14].midi, MUZ.keys[20].midi], [72, 60, 84, 96]); // cei patru Do: 9, 3, 15, 21
 // cifrele tipărite pe muzicuța lui, de la stânga (. = punct jos, ' = punct sus)
@@ -88,27 +67,42 @@ for (const s of SONGS) {
   assert.equal(!!o, s.notes.length > 0, `${s.name} pe ocarină`);
   if (o) console.log(`${s.name} / Ocarină: mutat ${OCA.keys[o[0].key].midi - s.notes[0].midi}, semitonuri ${o.filter(n => OCA.keys[n.key].name.includes("♯")).length} din ${o.length}`);
 }
-function blow(inst, seq, len, gap, cents = 0, vol = 1) { // gap = secunde de tăcere între note; 0 = legat
-  const n = Math.round(rate * (0.6 + seq.length * len)), x = new Float32Array(n), ear = makeBlow(inst.keys, inst), out = [];
-  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 1073741823.5 - 1;
-  for (let i = 0; i < n; i++) x[i] = rnd() * 0.0015 * Math.min(1, vol * 5);
-  seq.forEach((k, j) => {
-    const s = Math.round(rate * (0.3 + j * len)), hold = len - (gap || (seq[j + 1] === k ? 0.05 : 0)), hz = 440 * 2 ** ((inst.keys[k].midi - 69 + cents / 100) / 12), ph = inst.voice.map(() => Math.PI * rnd()); // tremolul pornește de oriunde
-    for (let i = s; i < Math.min(n, s + rate * (hold + 0.02)); i++) { const t = (i - s) / rate, e = Math.min(1, t / 0.025, Math.max(0, (hold + 0.02 - t) / 0.02));
-      inst.voice.forEach(([m, v], h) => { x[i] += 0.6 * vol * v * e * Math.sin(2 * Math.PI * hz * m * t + ph[h]); }); }
+// degetele stângii, de la capătul din stânga: arătător, mijlociu, inelar, mic; urcând, inelarul se ridică primul
+const lifted = m => { const a = OCA.keys.find(k => k.midi === m), b = OCA.keys.find(k => k.midi > m && ![1, 3, 6, 8, 10].includes(k.midi % 12)); return [...a.closed].filter(h => !b.closed.has(h)).join(); };
+assert.deepEqual([72, 74, 76, 77, 79, 81, 83, 84, 86, 88].map(lifted), ["Rp", "Rr", "Rm", "Ri", "Lr", "Lm", "Li", "Lt", "Rt", "Lp"]);
+
+// microfonul ascultă după nota așteptată: încet, cu voci în cameră, dezacordat; vocea singură sau altă notă nu trec
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 1073741823.5 - 1;
+function voice(x, vol) {
+  let ph = 0, f = 210;
+  for (let i = 0; i < x.length; i++) {
+    const t = i / rate; if (i % 4800 === 0) f = 230 + 60 * rnd();
+    const hz = f * (1 + 0.06 * Math.sin(2 * Math.PI * 1.9 * t)); ph += 2 * Math.PI * hz / rate; let v = 0;
+    for (let h = 1; h <= 10; h++) v += (Math.exp(-(((h * hz - 600) / 350) ** 2)) + 0.5 * Math.exp(-(((h * hz - 1500) / 400) ** 2)) + 0.25 / h) * Math.sin(h * ph);
+    x[i] += vol * 0.25 * v * Math.max(0, Math.sin(2 * Math.PI * 3.7 * t + Math.sin(t * 2.1) * 2));
+  }
+}
+function listen(inst, played, want, { amp = 0.1, vol = 0, cents = 0 } = {}) {
+  const len = 0.6, x = new Float32Array(Math.round(rate * (1 + want.length * len))), each = inst.keys.map(() => makeWatch(inst.keys, inst)); let p = 0;
+  for (let i = 0; i < x.length; i++) x[i] = rnd() * 0.0005;
+  if (vol) voice(x, vol);
+  played.forEach((k, j) => {
+    const s = Math.round(rate * (0.5 + j * len)), hz = 440 * 2 ** ((inst.keys[k].midi - 69 + cents / 100) / 12), hold = inst.sustain ? 0.53 : 1.5;
+    for (let i = s; i < Math.min(x.length, s + rate * hold); i++) {
+      const t = (i - s) / rate, e = inst.sustain ? Math.min(1, t / 0.03, (hold - t) / 0.03) : Math.min(1, t / 0.004);
+      inst.voice.forEach(([m, v, d], h) => { x[i] += amp * v / inst.voice[0][1] * e * (d ? Math.exp(-6 * t / d) : 1) * Math.sin(2 * Math.PI * hz * m * t + j * h); });
+    }
   });
-  for (let e = WIN; e < n; e += 720) { const k = ear(x.subarray(e - WIN, e), rate, e / rate); if (k >= 0) out.push(k); }
-  return out;
+  for (let e = LONG; e < x.length && p < want.length; e += 720) if (each[want[p]](x.subarray(e - LONG, e), rate, e / rate, want[p])) p++;
+  return p;
 }
 const bad = [];
-for (const i of [MUZ, OCA]) {
-  const all = i.keys.map((_, k) => k), tune = (i.events ? i.events(SONGS[0]) : fit(SONGS[0], i.keys).notes).map(n => n.key).slice(0, 24);
-  for (const [what, seq, len, gap, c, vol] of [["melodie", tune, 0.35, 0.05, 0], ["legat", tune, 0.35, 0, 0], ["note lungi", tune.slice(0, 8), 1.8, 0.06, 0], ["dezacordat", tune, 0.4, 0.05, 25], ["foarte încet", tune, 0.4, 0.05, 0, 0.03], ["toate", all, 0.4, 0.05, 0], ["înapoi", all.toReversed(), 0.4, 0, 0]])
-{
-    const got = blow(i, seq, len, gap, c, vol), same = got.join() === seq.join();
-    console.log(`${i.name}, ${what}: ${same ? "toate" : `${got.length} auzite`} din ${seq.length}`);
-    bad.push(...same ? [] : [`${i.name}, ${what}: ${got} în loc de ${seq}`]);
-  }
+for (const i of [...INSTR, ...STR.map(s => s.views[1]), MUZ, OCA]) {
+  const tune = (i.events ? i.events(SONGS[0]) : fit(SONGS[0], i.keys).notes).map(n => n.key).slice(0, 16), all = i.keys.map((_, k) => k), n = tune.length;
+  const wrong = tune.map(k => i.keys[k + 1] ? k + 1 : k - 1);
+  const got = { incet: listen(i, tune, tune, { amp: 0.003 }), voci: listen(i, tune, tune, { vol: 0.1 }), dezacordat: listen(i, tune, tune, { cents: 25 }), toate: listen(i, all, all), "doar voce": listen(i, [], tune, { vol: 0.1 }), "alta nota": listen(i, wrong.slice(0, 1).concat(Array(11).fill(wrong[0])), [tune[0]]) };
+  console.log(`${i.id}: ${JSON.stringify(got)} din ${n} (toate: ${all.length})`);
+  if (got.incet < n || got.voci < n || got.dezacordat < n || got.toate < all.length || got["doar voce"] > 1 || got["alta nota"]) bad.push(i.id);
 }
 assert.deepEqual(bad, []);
 console.log("ok");
