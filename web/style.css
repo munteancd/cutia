@@ -456,3 +456,6 @@ button { font: inherit; color: inherit; }
 #i-extra figcaption { color: var(--muted); font-size: 13px; }
 #i-extra figcaption b { color: var(--text); font-size: 16px; }
 #i-sheet button.cur i { color: #fff !important; }
+#i-ear { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; color: var(--muted); font-size: 14px; }
+#i-ear i { width: 140px; height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; }
+#i-ear b { display: block; height: 100%; width: 0; background: #3fbf5a; }

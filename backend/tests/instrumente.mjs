@@ -86,14 +86,14 @@ for (const s of SONGS) {
   assert.equal(!!o, s.notes.length > 0, `${s.name} pe ocarină`);
   if (o) console.log(`${s.name} / Ocarină: mutat ${OCA.keys[o[0].key].midi - s.notes[0].midi}, semitonuri ${o.filter(n => OCA.keys[n.key].name.includes("♯")).length} din ${o.length}`);
 }
-function blow(inst, seq, len, gap, cents = 0) { // gap = secunde de tăcere între note; 0 = legat
+function blow(inst, seq, len, gap, cents = 0, vol = 1) { // gap = secunde de tăcere între note; 0 = legat
   const n = Math.round(rate * (0.6 + seq.length * len)), x = new Float32Array(n), ear = makeBlow(inst.keys, inst), out = [];
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 1073741823.5 - 1;
-  for (let i = 0; i < n; i++) x[i] = rnd() * 0.0015;
+  for (let i = 0; i < n; i++) x[i] = rnd() * 0.0015 * Math.min(1, vol * 5);
   seq.forEach((k, j) => {
     const s = Math.round(rate * (0.3 + j * len)), hold = len - (gap || (seq[j + 1] === k ? 0.05 : 0)), hz = 440 * 2 ** ((inst.keys[k].midi - 69 + cents / 100) / 12), ph = inst.voice.map(() => Math.PI * rnd()); // tremolul pornește de oriunde
     for (let i = s; i < Math.min(n, s + rate * (hold + 0.02)); i++) { const t = (i - s) / rate, e = Math.min(1, t / 0.025, Math.max(0, (hold + 0.02 - t) / 0.02));
-      inst.voice.forEach(([m, v], h) => { x[i] += 0.6 * v * e * Math.sin(2 * Math.PI * hz * m * t + ph[h]); }); }
+      inst.voice.forEach(([m, v], h) => { x[i] += 0.6 * vol * v * e * Math.sin(2 * Math.PI * hz * m * t + ph[h]); }); }
   });
   for (let e = WIN; e < n; e += 720) { const k = ear(x.subarray(e - WIN, e), rate, e / rate); if (k >= 0) out.push(k); }
   return out;
@@ -101,9 +101,9 @@ function blow(inst, seq, len, gap, cents = 0) { // gap = secunde de tăcere înt
 const bad = [];
 for (const i of [MUZ, OCA]) {
   const all = i.keys.map((_, k) => k), tune = (i.events ? i.events(SONGS[0]) : fit(SONGS[0], i.keys).notes).map(n => n.key).slice(0, 24);
-  for (const [what, seq, len, gap, c] of [["melodie", tune, 0.35, 0.05, 0], ["legat", tune, 0.35, 0, 0], ["note lungi", tune.slice(0, 8), 1.8, 0.06, 0], ["dezacordat", tune, 0.4, 0.05, 25], ["toate", all, 0.4, 0.05, 0], ["înapoi", all.toReversed(), 0.4, 0, 0]])
+  for (const [what, seq, len, gap, c, vol] of [["melodie", tune, 0.35, 0.05, 0], ["legat", tune, 0.35, 0, 0], ["note lungi", tune.slice(0, 8), 1.8, 0.06, 0], ["dezacordat", tune, 0.4, 0.05, 25], ["foarte încet", tune, 0.4, 0.05, 0, 0.03], ["toate", all, 0.4, 0.05, 0], ["înapoi", all.toReversed(), 0.4, 0, 0]])
 {
-    const got = blow(i, seq, len, gap, c), same = got.join() === seq.join();
+    const got = blow(i, seq, len, gap, c, vol), same = got.join() === seq.join();
     console.log(`${i.name}, ${what}: ${same ? "toate" : `${got.length} auzite`} din ${seq.length}`);
     bad.push(...same ? [] : [`${i.name}, ${what}: ${got} în loc de ${seq}`]);
   }

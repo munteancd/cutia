@@ -2,7 +2,7 @@
 // Un instrument nou = un fișier în web/instrumente/ + o linie în INSTR.
 import { esc, registerSection } from "../app.js";
 import { SONGS, fit } from "../instrumente/melodii.js";
-import { WIN, makeBlow, makeEar, makeTap } from "../instrumente/ureche.js";
+import { WIN, heard, makeBlow, makeEar, makeTap } from "../instrumente/ureche.js";
 import kalimba from "../instrumente/kalimba.js";
 import orga from "../instrumente/orga.js";
 import ukulele from "../instrumente/ukulele.js";
@@ -37,7 +37,7 @@ registerSection("instrumente", "Instrumente", "🎸", el => {
     <div class="ins-bar">${seg("i-songs", "s", SONGS.map(s => [s.id, esc(s.name)]))}</div>
     <div class="ins-bar"><button type="button" id="i-go" class="player-btn"></button><button type="button" id="i-again" class="ins-b">⏮ De la capăt</button><span></span>
       ${seg("i-speeds", "v", [[0.5, "Viteză 50%"], [0.75, "75%"], [1, "100%"]])}</div>
-    <canvas id="i-cv"></canvas><div id="i-now" aria-live="polite"></div><div id="i-sheet"></div><div id="i-extra"></div><div id="i-hint" class="sub"></div></div>`;
+    <canvas id="i-cv"></canvas><div id="i-ear" hidden><i><b></b></i><span></span></div><div id="i-now" aria-live="polite"></div><div id="i-sheet"></div><div id="i-extra"></div><div id="i-hint" class="sub"></div></div>`;
   const $ = s => el.querySelector(s), cv = $("#i-cv"), g = cv.getContext("2d");
   const save = () => localStorage.setItem("instrumente", JSON.stringify({ inst: inst.id, song: song.id, mode, speed, part, easy }));
   const cur = () => notes[idx], slack = () => SLACK * song.bpm * speed / 60;
@@ -62,6 +62,14 @@ registerSection("instrumente", "Instrumente", "🎸", el => {
     n.strings.forEach(s => { flash[s] = 1; }); strum = { ...n, t: performance.now() };
     if (!quiet) for (const [m, late] of view.sounds(n)) tone(m, late);
   }
+  // ce aude microfonul, notă cu notă, chiar dacă nu e de pe instrument: așa se vede dacă merge
+  const NOTES = ["Do", "Do♯", "Re", "Re♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "La♯", "Si"];
+  function hears({ loud, midi }, now) {
+    $("#i-ear b").style.width = `${Math.max(0, Math.min(100, 100 + 20 * Math.log10(loud + 1e-6) * 1.45))}%`;
+    if (midi !== null) mic.note = { midi, now };
+    const n = mic.note, on = n && now - n.now < 1.5, off = on && !view.any && !view.keys.some(k => k.midi === n.midi);
+    $("#i-ear span").textContent = on ? `Aud ${NOTES[n.midi % 12]} (octava ${Math.floor(n.midi / 12) - 1})${off ? ` – nota asta nu e pe ${inst.name.toLowerCase()} aici` : ""}` : `Ascult cu: ${mic.stream.getAudioTracks()[0]?.label || "microfon"}`;
+  }
   const ear = () => view.any ? makeTap() : view.sustain ? makeBlow(view.keys, view) : makeEar(view.keys, view);
   const micOff = () => { if (mic) { clearInterval(mic.timer); mic.stream.getTracks().forEach(t => t.stop()); mic = null; } };
   async function micOn() {
@@ -69,8 +77,9 @@ registerSection("instrumente", "Instrumente", "🎸", el => {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       if (!el.contains(cv)) { stream.getTracks().forEach(t => t.stop()); return; }
       const a = audio(), an = a.createAnalyser(), buf = new Float32Array(WIN); an.fftSize = WIN; a.createMediaStreamSource(stream).connect(an);
-      mic = { stream, ear: ear(), timer: setInterval(() => {
+      mic = { stream, ear: ear(), n: 0, timer: setInterval(() => {
         an.getFloatTimeDomainData(buf);
+        if (mic && ++mic.n % 6 === 0) hears(heard(buf, a.sampleRate), a.currentTime);
         const i = mic.ear(buf, a.sampleRate, a.currentTime);
         // ce se aude din boxe nu e el
         if (i >= 0 && !(sound && (mode === "asculta" || a.currentTime - own < 0.6))) struck(i, true);
@@ -159,7 +168,7 @@ registerSection("instrumente", "Instrumente", "🎸", el => {
     for (const [id, name, v] of [["i-inst", "i", inst.id], ["i-songs", "s", song.id], ["i-modes", "m", mode], ["i-part", "p", view.part], ["i-easy", "e", easy ? "1" : "0"], ["i-speeds", "v", String(speed)]])
       el.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle("on", b.dataset[name] === v));
     el.querySelectorAll("#i-songs button").forEach((b, i) => { const no = !eventsOf(view, SONGS[i], easy); b.disabled = no; b.title = no ? (SONGS[i].notes.length ? "Are note pe care instrumentul ăsta nu le are" : "Are doar acorduri") : ""; });
-    $("#i-parts").hidden = !inst.views; $("#i-easy").hidden = !view.any;
+    $("#i-ear").hidden = !mic; $("#i-parts").hidden = !inst.views; $("#i-easy").hidden = !view.any;
     $("#i-speeds").style.visibility = mode === "pas" ? "hidden" : "";
     $("#i-go").textContent = mode === "pas" ? (cur() ? (view.any ? "Bătaia următoare" : "Nota următoare") : "Încă o dată") : playing ? "⏸ Pauză" : "▶ Pornește";
     for (const [id, on, yes, no] of [["#i-snd", sound, "🔊 Sunet pornit", "🔇 Sunet oprit"], ["#i-mic", !!mic, "🎤 Te ascult", "🎤 Ascultă-mă"]]) { const b = $(id); b.textContent = on ? yes : no; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
