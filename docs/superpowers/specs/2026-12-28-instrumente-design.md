@@ -57,4 +57,4 @@ Auld Lang Syne, Oda bucuriei, When the Saints, Amazing Grace, House of the Risin
 Fișiere separate pentru melodii, desenul fiecărui instrument, recunoașterea sunetului și mersul melodiei, ca un instrument nou să însemne un fișier nou. Tot în browser, fără server.
 
 ## Stadiu
-Etapele 1 și 2 făcute pe 28 dec 2026. House of the Rising Sun are doar acorduri: melodia n-am găsit-o într-o partitură. Rămâne etapa 3.
+Etapele 1 și 2 făcute pe 28 dec 2026. House of the Rising Sun are doar acorduri: melodia n-am găsit-o într-o partitură. Etapa 3 făcută pe 29 dec: digitația ocarinei e cea asiatică (playocarina.com și ocarinatabs.com dau același tabel), notele muzicuței sunt așezarea tremolo de 24 cu gaura 9 = Do5.

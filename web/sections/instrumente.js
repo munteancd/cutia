@@ -2,13 +2,15 @@
 // Un instrument nou = un fișier în web/instrumente/ + o linie în INSTR.
 import { esc, registerSection } from "../app.js";
 import { SONGS, fit } from "../instrumente/melodii.js";
-import { WIN, makeEar, makeTap } from "../instrumente/ureche.js";
+import { WIN, makeBlow, makeEar, makeTap } from "../instrumente/ureche.js";
 import kalimba from "../instrumente/kalimba.js";
 import orga from "../instrumente/orga.js";
 import ukulele from "../instrumente/ukulele.js";
 import chitara from "../instrumente/chitara.js";
+import muzicuta from "../instrumente/muzicuta.js";
+import ocarina from "../instrumente/ocarina.js";
 
-const INSTR = [kalimba, orga, ukulele, chitara];
+const INSTR = [kalimba, orga, ukulele, chitara, muzicuta, ocarina];
 // ce se desenează și ce se cântă: la corzi sunt două feluri (acorduri / melodie), la restul instrumentul însuși
 const viewOf = (inst, part) => inst.views ? inst.views.find(v => v.part === part) ?? inst.views[0] : inst;
 const eventsOf = (view, song, easy) => view.events ? view.events(song, { easy }) : fit(song, view.keys)?.notes ?? null;
@@ -42,23 +44,25 @@ registerSection("instrumente", "Instrumente", "🎸", el => {
 
   // ---- sunet și microfon ----
   const audio = () => { ctx ??= new AudioContext(); ctx.resume(); return ctx; };
-  function tone(midi, late = 0, vol = 1) {
+  function tone(midi, late = 0, vol = 1, hold = 0.5) {
     if (!sound) return;
-    const a = audio(), at = a.currentTime + late, hz = 440 * 2 ** ((midi - 69) / 12); own = a.currentTime;
+    const a = audio(), at = a.currentTime + late, hz = 440 * 2 ** ((midi - 69) / 12); own = a.currentTime + (view.sustain ? hold : 0);
     for (const [k, v, d] of view.voice) {
       const o = a.createOscillator(), e = a.createGain();
-      o.frequency.value = hz * k; e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(v * vol, at + 0.004); e.gain.exponentialRampToValueAtTime(0.0004, at + d);
-      o.connect(e).connect(a.destination); o.start(at); o.stop(at + d);
+      o.frequency.value = hz * k; e.gain.setValueAtTime(0, at);
+      if (view.sustain) { e.gain.linearRampToValueAtTime(v * vol, at + 0.03); e.gain.setValueAtTime(v * vol, at + hold); e.gain.linearRampToValueAtTime(0, at + hold + 0.05); }
+      else { e.gain.linearRampToValueAtTime(v * vol, at + 0.004); e.gain.exponentialRampToValueAtTime(0.0004, at + d); }
+      o.connect(e).connect(a.destination); o.start(at); o.stop(at + (view.sustain ? hold + 0.06 : d));
     }
   }
-  const pluck = i => { flash[i] = 1; tone(view.keys[i].midi); };
+  const pluck = (i, hold) => { flash[i] = 1; tone(view.keys[i].midi, 0, 1, hold); };
   // o notă sau o bătaie întreagă; quiet = se aude deja de la el
   function sound1(n, quiet) {
-    if (!n.strings) { if (quiet) flash[n.key] = 1; else pluck(n.key); return; }
+    if (!n.strings) { if (quiet) flash[n.key] = 1; else pluck(n.key, mode === "pas" ? 0.5 : Math.max(0.1, n.dur * 60 / song.bpm / speed - 0.07)); return; }
     n.strings.forEach(s => { flash[s] = 1; }); strum = { ...n, t: performance.now() };
     if (!quiet) for (const [m, late] of view.sounds(n)) tone(m, late);
   }
-  const ear = () => view.any ? makeTap() : makeEar(view.keys, view);
+  const ear = () => view.any ? makeTap() : view.sustain ? makeBlow(view.keys, view) : makeEar(view.keys, view);
   const micOff = () => { if (mic) { clearInterval(mic.timer); mic.stream.getTracks().forEach(t => t.stop()); mic = null; } };
   async function micOn() {
     try {
@@ -90,10 +94,11 @@ registerSection("instrumente", "Instrumente", "🎸", el => {
   }
   function advance() { cur().ok = true; idx++; msg = ""; if (cur()) { pos = cur().at; ui(); } else { pos = song.end; finish(); } }
   function struck(i, fromMic) {
-    const near = mode === "ritm" && playing ? notes.filter(n => n.ok === undefined && (view.any || n.key === i) && Math.abs(n.at - pos) < slack()).sort((a, b) => Math.abs(a.at - pos) - Math.abs(b.at - pos))[0] : null;
-    if (view.any) sound1(near ?? cur() ?? notes.at(-1), fromMic); else if (fromMic) flash[i] = 1; else pluck(i);
-    if (mode === "pas" && cur()) { if (view.any || i === cur().key) advance(); else { wrong[i] = 1; msg = `Asta a fost ${view.keys[i].name}.`; ui(); } }
-    if (mode === "ritm" && playing) { if (near) near.ok = true; else if (!view.any) wrong[i] = 1; }
+    const any = view.any || (view.tapAny && !fromMic); // la ocarină mouse-ul nu alege nota
+    const near = mode === "ritm" && playing ? notes.filter(n => n.ok === undefined && (any || n.key === i) && Math.abs(n.at - pos) < slack()).sort((a, b) => Math.abs(a.at - pos) - Math.abs(b.at - pos))[0] : null;
+    if (view.any) sound1(near ?? cur() ?? notes.at(-1), fromMic); else if (fromMic) flash[i] = 1; else pluck(any && near ? near.key : i);
+    if (mode === "pas" && cur()) { if (any || i === cur().key) advance(); else { wrong[i] = 1; msg = `Asta a fost ${view.keys[i].name}.`; ui(); } }
+    if (mode === "ritm" && playing) { if (near) near.ok = true; else if (!any) wrong[i] = 1; }
   }
   function go() {
     if (!notes.length) return;

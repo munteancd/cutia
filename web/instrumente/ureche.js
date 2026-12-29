@@ -51,3 +51,27 @@ export function makeTap() {
     return 0;
   };
 }
+
+// Pentru suflători: nota ține cât sufli și se poate schimba fără pauză, deci urmărim nota care sună, nu lovitura.
+// Aceeași notă din nou se aude doar dacă ai întrerupt aerul („tu-tu"); tremolul muzicuței nu coboară atât de jos.
+export function makeBlow(keys, { harmonics = false } = {}) {
+  const hz = keys.map(k => [-35, 0, 35].map(c => 440 * 2 ** ((k.midi - 69 + c / 100) / 12)));
+  const below = keys.map(k => [24, 19, 12].map(d => keys.findIndex(q => q.midi === k.midi - d)).filter(i => i >= 0));
+  let peak = 0, since = null, said = -1, cand = -1, count = 0;
+  return (buf, rate, now) => {
+    const loud = rms(buf); let gap = loud; // cel mai slab moment dintre două ascultări
+    for (let e = WIN - 512; e >= WIN - 1024; e -= 256) gap = Math.min(gap, rms(buf, e - 512, e));
+    peak = Math.max(loud, peak * 0.985);
+    if (loud < 0.008 || gap < peak * 0.14) { said = cand = -1; count = 0; since = null; return -1; }
+    since ??= now;
+    if (now - since < 0.8 * WIN / rate) return -1; // în fereastră e încă nota dinainte
+    const lv = hz.map(h => Math.max(...h.map(f => strength(buf, rate, f))));
+    let best = lv.indexOf(Math.max(...lv));
+    if (harmonics) best = below[best].find(i => lv[i] > 0.15 * lv[best]) ?? best;
+    if (lv[best] < 0.3 * rms(buf, 0, WIN)) { cand = -1; count = 0; return -1; }
+    if (best === cand) count++; else { cand = best; count = 1; }
+    // tremolul stinge pe moment nota de bază și rămâne octava ei: un salt din ăsta, fără pauză, îl credem abia dacă ține
+    if (best === said || count < (said >= 0 && below[best].includes(said) && harmonics ? 18 : 3)) return -1;
+    return said = best;
+  };
+}
