@@ -77,3 +77,15 @@ export function fit(song, keys, shifts) {
     if (song.notes.every(n => at.has(n.midi + s))) return { shift: s, notes: song.notes.map(n => ({ ...n, key: at.get(n.midi + s) })) };
   return null;
 }
+
+// Al câtelea timp din măsură e momentul b (0 = primul), și înainte de începutul melodiei.
+export function phase(song, b) {
+  const partial = song.bars[1] - song.bars[0] < song.beats, zero = partial ? song.bars[1] : song.bars[0];
+  return ((b - zero) % song.beats + song.beats) % song.beats;
+}
+// Câți timpi numărăm înainte de momentul from: de la „1" al măsurii. La repetări, dacă merge foarte rar, tăiem din așteptare.
+export function countIn(song, from, beatSec, first) {
+  let n = phase(song, from); if (n < 2) n += song.beats;
+  if (!first) while (n - 1 >= 1 && (n - 1) * beatSec >= 3) n--;
+  return n;
+}

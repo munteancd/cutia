@@ -58,3 +58,5 @@ Fișiere separate pentru melodii, desenul fiecărui instrument, recunoașterea s
 
 ## Stadiu
 Etapele 1 și 2 făcute pe 28 dec 2026. House of the Rising Sun are doar acorduri: melodia n-am găsit-o într-o partitură. Etapa 3 făcută pe 29 dec: digitația ocarinei e cea asiatică (playocarina.com și ocarinatabs.com dau același tabel), notele muzicuței sunt așezarea tremolo de 24 cu gaura 9 = Do5.
+
+29 dec: microfonul rămâne opțional (pe laptopul lui ratează mult). Calea principală e „Exersează”: repetă un rând, de la 30% din viteză, +10% după fiecare 3 repetări, cu numărătoare; fără ascultat.

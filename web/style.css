@@ -464,3 +464,6 @@ button { font: inherit; color: inherit; }
 #i-sheet u.jos::after { content: "•"; bottom: -4px; }
 #i-sheet u.sus::after { content: "•"; top: -3px; }
 #i-sheet u.sus2::after { content: "••"; top: -3px; }
+#i-sheet button.out { opacity: .3; }
+#i-lvl { color: var(--muted); font-weight: 600; }
+#i-now { min-height: 38px; }

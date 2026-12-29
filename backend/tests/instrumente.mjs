@@ -1,7 +1,7 @@
 // Rulat de test_instrumente.py cu node: melodiile și recunoașterea notelor, pe sunete simulate.
 import assert from "node:assert/strict";
 const at = f => new URL(`../../web/instrumente/${f}.js`, import.meta.url);
-const { SONGS, fit } = await import(at("melodii")), { LONG, WIN, makeWatch } = await import(at("ureche"));
+const { SONGS, countIn, fit, phase } = await import(at("melodii")), { LONG, WIN, makeWatch } = await import(at("ureche"));
 const INSTR = [(await import(at("kalimba"))).default, (await import(at("orga"))).default];
 const STR = [(await import(at("chitara"))).default, (await import(at("ukulele"))).default], { makeTap } = await import(at("ureche"));
 
@@ -36,6 +36,15 @@ for (const i of STR) for (const [name, { frets, fingers }] of Object.entries(i.c
   const got = [...new Set(frets.flatMap((f, s) => f < 0 ? [] : [(i.tuning[s] + f) % 12]))].sort((a, b) => a - b);
   assert.deepEqual(got, want, `${i.name} ${name}`);
   assert.ok(frets.every((f, s) => (f > 0) === (fingers[s] > 0)), `${i.name} ${name}: degete`);
+}
+
+// numărătoarea de la „Exersează": începe pe 1, iar la repetări rare nu așteptăm o veșnicie
+const by = id => SONGS.find(s => s.id === id);
+assert.deepEqual([phase(by("auld"), 0), phase(by("auld"), 1), phase(by("oda"), 0), phase(by("oda"), -4)], [3, 0, 0, 0]);
+assert.deepEqual([countIn(by("auld"), 0, 1, true), countIn(by("oda"), 16, 1, true), countIn(by("bella"), 0.5, 1, true)], [3, 4, 2.5]);
+for (const s of SONGS) for (const l of new Set(s.notes.map(n => n.line))) for (const v of [0.3, 0.5, 1]) {
+  const from = s.notes.find(n => n.line === l).at, sec = 60 / s.bpm / v, full = countIn(s, from, sec, true), n = countIn(s, from, sec, false);
+  assert.equal(phase(s, from - full), 0); assert.ok(n >= 1 && n <= full && (n === full || n * sec >= 3) && (n * sec < 6.5 || n < 2), `${s.name}: ${n * sec} s`);
 }
 
 const rate = 48000;
