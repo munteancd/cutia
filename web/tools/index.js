@@ -25,5 +25,11 @@ import qrcitire from "./qrcitire.js";
 import deblocare from "./deblocare.js";
 import video from "./video.js";
 import sunet from "./sunet.js";
+import exerseaza from "./exerseaza.js";
+import acordaj from "./acordaj.js";
+import voce from "./voce.js";
+import microfon from "./microfon.js";
+import fundal from "./fundal.js";
+import colaj from "./colaj.js";
 
-export const TOOLS = [costprint, semnatura, pozepdf, paginipdf, deblocare, micsoreaza, poze, curat, ascunde, sageti, filigran, restaurare, pozaact, vector, video, sunet, ocr, qr, qrcitire, diacritice, salariu, tva, zile, procente, timer, unitati];
+export const TOOLS = [costprint, semnatura, pozepdf, paginipdf, deblocare, micsoreaza, poze, fundal, colaj, curat, ascunde, sageti, filigran, restaurare, pozaact, vector, video, sunet, exerseaza, acordaj, voce, microfon, ocr, qr, qrcitire, diacritice, salariu, tva, zile, procente, timer, unitati];

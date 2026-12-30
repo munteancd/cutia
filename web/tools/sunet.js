@@ -5,15 +5,15 @@ import { download, renamed, size, zip } from "./lib.js";
 
 const MB = "https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs";
 const FORMATS = { "MP3 mic": 128, "MP3 bun": 192, "MP3 maxim": 320, "WAV": 0 };
-const MAX_SAMPLES = 3600 * 48000 * 2; // o oră stereo ≈ 1,4 GB de memorie
-const BINS = 1000;
+export const MAX_SAMPLES = 3600 * 48000 * 2; // o oră stereo ≈ 1,4 GB de memorie
+export const BINS = 1000;
 
 const tabs = (name, keys, on) =>
   `<div class="tabs">${keys.map(k => `<button type="button" data-${name}="${k}" class="${k === on ? "on" : ""}">${k}</button>`).join("")}</div>`;
-const mmss = s => { const t = Math.round(s * 10) / 10; return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0").replace(".", ",")}`; };
+export const mmss = s => { const t = Math.round(s * 10) / 10; return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0").replace(".", ",")}`; };
 
 // fișier (sunet sau video) → { rate, ch: [Float32Array] }; room = câte mostre mai încap
-async function decode(file, room, onProgress) {
+export async function decode(file, room, onProgress) {
   const lib = await import(MB);
   let track = null, input = null;
   try {
@@ -45,7 +45,7 @@ async function decode(file, room, onProgress) {
   return { rate, ch };
 }
 
-function peaksOf(ch) {
+export function peaksOf(ch) {
   const n = ch[0].length, out = new Float32Array(BINS);
   for (let b = 0; b < BINS; b++) {
     const from = Math.floor(b * n / BINS), to = Math.floor((b + 1) * n / BINS), jump = Math.max(1, Math.floor((to - from) / 400));

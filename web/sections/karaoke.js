@@ -1,6 +1,8 @@
 // Karaoke: negativul, vocea originală pe volum, tonul, versurile colorate cuvânt cu cuvânt, un rând repetat și înregistrare.
+// Mai rar, cu același ton: sunetul trece prin tools/ritm.js; la 100% se aude direct fișierul.
 // Piesele se pregătesc pe laptop cu Karaoke.cmd (karaoke/karaoke.py) și stau în data/karaoke.
 import { api, esc, isShown, registerSection, stop as stopRadio } from "../app.js";
+import { stretcher } from "../tools/ritm.js";
 
 const saved = () => { try { return JSON.parse(localStorage.getItem("karaoke")) || {}; } catch { return {}; } };
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -15,6 +17,7 @@ registerSection("karaoke", "Karaoke", "🎤", async el => {
   const pref = saved(), perSong = pref.songs ??= {};
   let guide = pref.guide ?? 0.6, song = null, own = null;            // own = tonul și decalajul piesei
   let ctx = null, buf = {}, src = [], gains = {}, playing = false;   // buf: neg, voce, rec
+  let speed = 1, slow = null;                                          // slow = { node, of: negativul din el }
   let pos = 0, from = 0, t0 = 0, loop = null, busy = "", msg = "", ticket = 0;
   let resume = false, url = null, rec = null, take = null, takeOn = false, shown = -2;           // take = { at, late } pentru înregistrarea păstrată
 
@@ -29,6 +32,7 @@ registerSection("karaoke", "Karaoke", "🎤", async el => {
     <div class="k-set">
       <label>Vocea originală <input type="range" id="k-guide" min="0" max="1" step="0.05"> <b id="k-guide-v"></b></label>
       <div>Tonul <button type="button" id="k-down" class="ins-b">▼ Mai jos</button> <b id="k-key"></b> <button type="button" id="k-up" class="ins-b">▲ Mai sus</button></div>
+      <label>Viteza <input type="range" id="k-speed" min="50" max="100" step="5" value="100"> <b id="k-speed-v"></b></label>
       <div>Versurile <button type="button" id="k-early" class="ins-b">Mai devreme</button> <b id="k-off"></b> <button type="button" id="k-late" class="ins-b">Mai târziu</button></div>
     </div>
     <div class="k-set" id="k-take" hidden><button type="button" id="k-hear" class="ins-b"></button>
@@ -42,8 +46,8 @@ registerSection("karaoke", "Karaoke", "🎤", async el => {
   const audio = () => { ctx ??= new AudioContext(); ctx.resume(); return ctx; };
 
   // ---- sunetul: toate pistele pornesc în aceeași clipă ----
-  const here = () => playing ? Math.max(from, from + ctx.currentTime - t0) : pos;
-  function silence() { src.forEach(s => { s.onended = null; try { s.stop(); } catch { /* nu pornise */ } }); src = []; }
+  const here = () => playing ? Math.max(from, from + (ctx.currentTime - t0) * speed) : pos;
+  function silence() { src.forEach(s => { s.onended = null; try { s.stop(); } catch { /* nu pornise */ } }); src = []; slow?.node?.schedule({ active: false }); }
   function start(at) {
     const a = audio(); silence(); stopRadio();
     from = Math.max(0, Math.min(at, song.dur - 0.05)); t0 = a.currentTime + 0.06; playing = true; msg = "";
@@ -52,9 +56,33 @@ registerSection("karaoke", "Karaoke", "🎤", async el => {
       if (o >= b.duration) return g;
       s.start(t0 + Math.max(0, -o), Math.max(0, o)); src.push(s); return g;
     };
+    if (speed !== 1) { t0 += 0.1; slow.voce.gain.value = guide; gains.voce = slow.voce; slow.node.schedule({ output: t0, active: true, input: from, rate: speed }); return; }
     put(buf.neg, takeOn ? 0.7 : 1);
     gains.voce = put(buf.voce, takeOn ? 0 : guide);
     if (takeOn && buf.rec) put(buf.rec, 1, take.at - take.late);
+  }
+  // negativul și vocea merg împreună, ca 4 canale, ca să nu se depărteze unul de altul
+  async function slowReady() {
+    const a = audio(), want = buf.neg;
+    if (!slow) {
+      const node = await stretcher(a, 4), split = a.createChannelSplitter(4), voce = a.createGain(), pair = i => { const m = a.createChannelMerger(2); split.connect(m, i, 0); split.connect(m, i + 1, 1); return m; };
+      node.connect(split); pair(0).connect(a.destination); pair(2).connect(voce).connect(a.destination); slow = { node, voce, of: null };
+    }
+    if (slow.of === want) return;
+    const n = Math.max(buf.neg.length, buf.voce.length), ch = (b, c) => { const x = new Float32Array(n); x.set(b.getChannelData(Math.min(c, b.numberOfChannels - 1))); return x; };
+    const parts = [ch(buf.neg, 0), ch(buf.neg, 1), ch(buf.voce, 0), ch(buf.voce, 1)];
+    await slow.node.dropBuffers(); await slow.node.addBuffers(parts, parts.map(x => x.buffer)); slow.of = want;
+  }
+  async function setSpeed(v) {
+    if (busy || !song || rec) { ui(); return; }
+    const go = playing; if (go) pause();
+    takeOn = false; speed = v;
+    if (v !== 1) {
+      const mine = ++ticket; busy = "Pregătesc piesa mai rară…"; ui();
+      try { await slowReady(); busy = ""; } catch { busy = ""; speed = 1; msg = "Încetinirea n-a mers. Verifică netul și mai încearcă."; }
+      if (mine !== ticket || off.signal.aborted) return;
+    }
+    if (go) start(pos); ui();
   }
   function pause() { pos = here(); playing = false; silence(); if (rec) recStop(); ui(); }
   function seek(at) { if (rec) recStop(); pos = Math.max(0, at); if (playing) start(pos); shown = -2; ui(); }
@@ -69,7 +97,7 @@ registerSection("karaoke", "Karaoke", "🎤", async el => {
     try {
       const [neg, voce] = await Promise.all([bytes(`negativ_${own.key}.m4a`), bytes(`voce_${own.key}.m4a`)]);
       if (mine !== ticket || off.signal.aborted) return;
-      buf.neg = neg; buf.voce = voce; busy = ""; if (resume) start(pos); resume = false;
+      buf.neg = neg; buf.voce = voce; if (speed !== 1) await slowReady(); if (mine !== ticket || off.signal.aborted) return; busy = ""; if (resume) start(pos); resume = false;
     } catch { if (mine !== ticket || off.signal.aborted) return; busy = "Piesa nu s-a putut încărca. Alege-o din nou."; }
     ui();
   }
@@ -92,7 +120,7 @@ registerSection("karaoke", "Karaoke", "🎤", async el => {
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
     catch { msg = "Nu am voie la microfon. Dă-i voie din lacătul de lângă adresă."; ui(); return; }
     if (off.signal.aborted || busy) { stream.getTracks().forEach(t => t.stop()); return; }
-    dropTake(); loop = null;
+    dropTake(); loop = null; speed = 1; // înregistrarea merge doar la viteza adevărată
     const m = new MediaRecorder(stream), parts = [], id = song.id; let at = 0;
     m.ondataavailable = e => parts.push(e.data);
     m.onstart = () => { if (rec !== m) return; start(pos); at = from - (t0 - ctx.currentTime); ui(); };
@@ -119,6 +147,7 @@ registerSection("karaoke", "Karaoke", "🎤", async el => {
     el.querySelectorAll("#k-songs button").forEach(b => b.classList.toggle("on", b.dataset.s === (song?.id)));
     $("#k-msg").textContent = busy || msg;
     $("#k-guide").value = guide; $("#k-guide-v").textContent = guide ? `${Math.round(guide * 100)}%` : "oprită";
+    $("#k-speed").value = speed * 100; $("#k-speed").disabled = !!rec || !!busy; $("#k-speed-v").textContent = `${Math.round(speed * 100)}%`;
     const k = own?.key ?? 0, o = own?.off ?? 0, keys = song?.keys || [0];
     $("#k-key").textContent = k ? `${k > 0 ? "+" : "−"}${Math.abs(k)}` : "original"; $("#k-down").disabled = !!rec || k <= keys[0]; $("#k-up").disabled = !!rec || k >= keys.at(-1);
     $("#k-off").textContent = o ? `${o > 0 ? "+" : "−"}${Math.abs(o).toFixed(1)} s` : "la timp";
@@ -151,7 +180,7 @@ registerSection("karaoke", "Karaoke", "🎤", async el => {
       let p = here();
       if (playing && loop && p >= loop.to) { start(loop.from); p = loop.from; }
       if (playing && p >= song.dur) { pause(); takeOn = false; pos = p = 0; shown = -2; ui(); }
-      paint(p - (playing ? ctx.outputLatency || 0 : 0));
+      paint(p - (playing ? (ctx.outputLatency || 0) * speed : 0));
       if (document.activeElement !== $("#k-pos") || playing) $("#k-pos").value = p; $("#k-t").textContent = clock(p);
     }
     requestAnimationFrame(tick);
@@ -171,11 +200,13 @@ registerSection("karaoke", "Karaoke", "🎤", async el => {
   click("#k-rec", () => rec ? pause() : recStart());
   $("#k-pos").addEventListener("change", e => { loop = null; seek(+e.target.value); e.target.blur(); });
   $("#k-guide").addEventListener("input", e => { guide = +e.target.value; if (gains.voce && !takeOn) gains.voce.gain.value = guide; ui(); save(); });
+  $("#k-speed").addEventListener("input", e => { $("#k-speed-v").textContent = `${e.target.value}%`; });
+  $("#k-speed").addEventListener("change", e => { e.target.blur(); setSpeed(e.target.value / 100); });
   const key = d => { if (!song || rec) return; own.key = Math.max(song.keys[0], Math.min(song.keys.at(-1), own.key + d)); save(); tracks(); };
   click("#k-down", () => key(-1)); click("#k-up", () => key(1));
   const nudge = d => { if (!own) return; own.off = Math.round((own.off + d) * 10) / 10; if (loop && shown >= 0) loop = pickRow(shown); save(); ui(); };
   click("#k-early", () => nudge(-0.1)); click("#k-late", () => nudge(0.1));
-  click("#k-hear", () => { takeOn = !takeOn; loop = null; if (takeOn) { start(take.at); ui(); } else pause(); });
+  click("#k-hear", () => { takeOn = !takeOn; loop = null; if (takeOn) { if (playing) pause(); speed = 1; start(take.at); ui(); } else pause(); });
   $("#k-lat").addEventListener("input", e => { take.late = +e.target.value; ui(); });
   $("#k-lat").addEventListener("change", e => { if (takeOn && playing) start(here()); e.target.blur(); });
   addEventListener("keydown", e => { if (e.code !== "Space" || /TEXTAREA|SELECT/.test(e.target.tagName)) return; e.preventDefault(); if (!e.repeat) go(); }, on);

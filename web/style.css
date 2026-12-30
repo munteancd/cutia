@@ -486,9 +486,53 @@ button { font: inherit; color: inherit; }
 .k-set .ins-b { background: var(--panel-2); text-decoration: none; }
 .k-set label { display: flex; align-items: center; gap: 8px; }
 .k-set input { accent-color: var(--accent); width: 150px; }
+.k-set input[type=checkbox] { width: auto; }
 .k-set b { display: inline-block; min-width: 58px; text-align: center; }
 #k-sheet { background: var(--panel); border-radius: 12px; padding: 8px; max-height: 300px; overflow-y: auto; margin-bottom: 10px; }
 #k-sheet:empty { display: none; }
 #k-sheet button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 7px; padding: 5px 10px; cursor: pointer; font-size: 16px; }
 #k-sheet button:hover { background: var(--panel-2); }
 #k-sheet button.cur { background: var(--accent); color: #fff; }
+
+/* exersează, acordaj, voce, microfon, fundal, colaj */
+.tool-form.wide { max-width: 900px; }
+.snd canvas.tall { height: 110px; }
+a.ins-b { text-decoration: none; }
+.strings { display: flex; flex-direction: column; gap: 6px; max-width: 520px; margin: 12px 0 8px; }
+.strings button { display: grid; grid-template-columns: 44px 120px 1fr 28px; gap: 10px; align-items: center; text-align: left; background: var(--panel); border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+.strings button.on { background: var(--accent); color: #fff; }
+.strings button.on .sub { color: #fff; }
+.strings b { font-size: 19px; }
+.strings i { background: #c9a86a; border-radius: 4px; }
+.dots { display: flex; gap: 12px; margin-bottom: 14px; }
+.dots i { width: 30px; height: 30px; border-radius: 50%; background: var(--panel-2); }
+.dots i.on { background: var(--accent); }
+.dots i:first-child.on { background: #ffc857; }
+.bpm { min-width: 130px; text-align: center; font-size: 19px; }
+.v-now { display: grid; grid-template-columns: 90px 1fr; gap: 4px 14px; align-items: center; }
+.v-now b { font-size: 34px; }
+.v-now > i { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--panel-2); overflow: hidden; }
+.v-now u { display: block; height: 100%; width: 0; background: var(--ok); }
+.v-keys { position: relative; height: 130px; margin: 6px 0; }
+.v-keys button { position: absolute; left: calc(100% / var(--n) * var(--i)); width: calc(100% / var(--n)); height: 100%; background: #e9ebee; border: 1px solid #555; border-radius: 0 0 4px 4px; padding: 0; cursor: pointer; }
+.v-keys button.neg { height: 62%; width: calc(66% / var(--n)); transform: translateX(-50%); background: #1b1e23; z-index: 1; }
+.v-keys small { position: absolute; bottom: 4px; left: 0; right: 0; font-size: 10px; color: #444; text-align: center; }
+.v-keys button.in { background: #b9d8bf; }
+.v-keys button.neg.in { background: #3d6b47; }
+.v-keys button.got, .v-keys button.neg.got { background: var(--ok); }
+.v-keys button.now { box-shadow: inset 0 0 0 3px #ffc857; }
+.v-res { font-size: 17px; min-height: 26px; }
+.m-say { font-size: 22px; font-weight: 600; min-height: 32px; }
+.m-cv { display: block; width: 100%; height: 130px; background: var(--panel); border-radius: 10px; }
+.tool-form #m-dev { max-width: 300px; }
+#m-takes audio { width: 100%; margin-bottom: 8px; }
+.m-v { list-style: none; margin: 8px 0; padding: 0; }
+.m-v li::before { content: "● "; }
+.m-v .ok::before { color: var(--ok); }
+.m-v .warn::before { color: var(--warn); }
+.m-v .bad::before { color: var(--bad); }
+.chess { background: repeating-conic-gradient(#3a3f47 0 25%, #2a2e35 0 50%) 0 0 / 20px 20px; }
+.thumb img.chess { background: repeating-conic-gradient(#3a3f47 0 25%, #2a2e35 0 50%) 0 0 / 20px 20px; cursor: pointer; }
+.thumb-bar button:disabled { opacity: .3; cursor: default; }
+.tool-form input[type=color] { width: 44px; height: 32px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; vertical-align: middle; }
+.tool-form .k-set input[type=range] { width: 150px; }

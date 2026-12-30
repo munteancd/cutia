@@ -33,7 +33,7 @@ registerSection("instrumente", "Instrumente", "🎸", el => {
   let sound = false, playing = false, notes = [], pos = 0, shown = 0, idx = 0, msg = "", flash = [], wrong = [], ctx = null, mic = null, own = -9;
 
   el.innerHTML = `<div class="ins">
-    <div class="ins-bar"><h1>Instrumente</h1><span></span><button type="button" id="i-snd" class="ins-b" aria-pressed="false"></button><button type="button" id="i-mic" class="ins-b" aria-pressed="false"></button></div>
+    <div class="ins-bar"><h1>Instrumente</h1><span></span><a class="ins-b" href="#/unelte?u=acordaj">🎼 Acordaj și metronom</a><a class="ins-b" href="#/unelte?u=exerseaza">🐢 Exersează o piesă</a><button type="button" id="i-snd" class="ins-b" aria-pressed="false"></button><button type="button" id="i-mic" class="ins-b" aria-pressed="false"></button></div>
     <div class="ins-bar">${seg("i-inst", "i", INSTR.map(i => [i.id, `${i.icon} ${i.name}`]))}<span></span>${seg("i-modes", "m", [["asculta", "1 Ascultă"], ["pas", "2 Pas cu pas"], ["ex", "3 Exersează"], ["ritm", "4 În ritm"]])}</div>
     <div class="ins-bar" id="i-parts">${seg("i-part", "p", [["acorduri", "Acorduri"], ["melodie", "Melodie"]])}${seg("i-easy", "e", [["1", "Bătaie ușoară ↓ ↓"], ["0", "Bătaie întreagă ↓ ↓↑"]])}</div>
     <div class="ins-bar">${seg("i-songs", "s", SONGS.map(s => [s.id, esc(s.name)]))}</div>
