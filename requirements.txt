@@ -8,3 +8,4 @@ pytest-asyncio==0.25.0
 respx==0.22.0
 tzdata==2025.2
 pikepdf==10.13.0.post1
+Pillow>=12

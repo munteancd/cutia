@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .cache import cached, peek
 from .settings import ROOT, Settings
-from .sources import calendar, camera, diacritics, epg, football, notes, server, gmail, iptv, karakeep, karaoke, modal_credit, otto, outside, parcels, pdfunlock, phone, pihole, printer, spools, studio, weather, youtube
+from .sources import calendar, camera, diacritics, epg, football, notes, server, gmail, iptv, karakeep, karaoke, manyfold, modal_credit, otto, outside, parcels, pdfunlock, phone, pihole, printer, spools, studio, weather, youtube
 
 settings = Settings.load()
 
@@ -246,6 +246,19 @@ async def shelf_delete(roll_id: str) -> dict:
 @app.get("/api/jocuri")
 async def jocuri() -> list:
     return settings.config("jocuri")
+
+
+@app.get("/api/modele")
+def modele() -> dict:
+    return manyfold.latest(settings)
+
+
+@app.get("/api/modele/{model_id}/poza")
+def model_photo(model_id: int) -> Response:
+    jpg = manyfold.photo(settings, model_id)
+    if not jpg:
+        raise HTTPException(404, "fără poză")
+    return Response(jpg, media_type="image/jpeg", headers={"Cache-Control": "max-age=3600"})
 
 
 @app.get("/api/tv")
