@@ -6,5 +6,6 @@
 - {name: OpenGuessr, icon: "🌍", url: "https://openguessr.com/", description: "Ghicești locul din Street View"}
 - {name: Worldle, icon: "🧭", url: "https://worldle.teuteuf.fr/", description: "Ghicești țara după contur, una pe zi"}
 - {name: Little Alchemy 2, icon: "⚗️", url: "https://littlealchemy2.com/", description: "Combini elemente și descoperi altele"}
+- {name: Avalanche, icon: "❄️", url: "https://adirberkowitz.com/avalanche/index.html", description: "Ești bulgărele de zăpadă și turtești stațiunea"}
 - {name: Table, icon: "🎯", description: "Contra calculatorului sau cu prietenii"}
 - {name: Whist, icon: "🃏", description: "Contra calculatorului sau cu prietenii"}
