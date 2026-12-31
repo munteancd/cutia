@@ -1,5 +1,5 @@
 // Raftul de unelte. O unealtă nouă = un fișier în web/tools/ care exportă
-// { id, name, icon, description, mount(el) } + o linie aici.
+// { id, name, icon, description, mount(el) } + o linie aici și una în grupe.js.
 import semnatura from "./semnatura.js";
 import pozepdf from "./pozepdf.js";
 import micsoreaza from "./micsoreaza.js";

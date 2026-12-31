@@ -3,9 +3,9 @@ import { api, esc, isShown, registerSection } from "../app.js";
 // Notițe pe server (le vezi la fel pe PC și pe telefon), salvate singure cât scrii.
 // Un rând „[ ] ceva" e o căsuță de bifat: în modul citire o bifezi cu un click.
 // Sus: clipboardul comun — ce lipești pe un aparat apare pe celălalt.
-const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const put = (url, body) => fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-const titleOf = n => n.title.trim() || n.body.trim().split("\n")[0].replace(/^\[[ x]\] /, "").slice(0, 40) || "Notiță goală";
+export const titleOf = n => n.title.trim() || n.body.trim().split("\n")[0].replace(/^\[[ x]\] /, "").slice(0, 40) || "Notiță goală";
 
 function rendered(body) {
   if (!body.trim()) return `<div class="sub">Notiță goală — click ca să scrii.</div>`;

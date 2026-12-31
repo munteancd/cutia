@@ -10,9 +10,9 @@ function group(g, open) {
     <div class="bm-list">${items}</div></details>`;
 }
 
-registerSection("bookmarks", "Bookmarks", "🔖", async el => {
-  el.innerHTML = `<h1>Bookmarks</h1>
-    <input id="bm-q" class="search" type="search" placeholder="Caută în bookmarks…" autocomplete="off">
+registerSection("bookmarks", "Marcaje", "🔖", async el => {
+  el.innerHTML = `<h1>Marcaje</h1>
+    <input id="bm-q" class="search" type="search" placeholder="Caută în marcaje…" autocomplete="off">
     <div id="bm"></div>`;
   const box = el.querySelector("#bm");
   box.innerHTML = `<p class="sub">Se încarcă din Karakeep…</p>`;

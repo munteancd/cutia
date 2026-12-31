@@ -1,6 +1,6 @@
 // Service worker: ține doar fișierele statice, ca pagina să se deschidă repede.
 // /api/* merge mereu la server (datele trebuie să fie proaspete).
-const CACHE = "cutia-v1";
+const CACHE = "cutia-v2";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(

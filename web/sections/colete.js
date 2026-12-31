@@ -1,18 +1,13 @@
-// Colete: se deschide din căsuța de pe Acasă, nu e în meniu.
+// Colete: din rândul de pe Acasă sau din „Toate”.
 import { api, esc, isShown, registerSection } from "../app.js";
+import { until } from "../randuri.js";
 
 const RO = { timeZone: "Europe/Bucharest" };
 const hm = d => new Date(d).toLocaleTimeString("ro-RO", { ...RO, hour: "2-digit", minute: "2-digit" });
-const day = d => new Date(d).toLocaleDateString("ro-RO", { ...RO, weekday: "long", day: "numeric", month: "short" });
 const short = d => new Date(d).toLocaleDateString("ro-RO", { ...RO, day: "numeric", month: "short" });
 
-export function until(iso) {
-  if (!iso) return "";
-  const d = day(iso), name = d === day(Date.now()) ? "azi" : d === day(Date.now() + 864e5) ? "mâine" : d;
-  return `până ${name}, la ${hm(iso)}`;
-}
-export const pin = p => p ? `PIN <b class="pin">${esc(p)}</b>` : "";
-export const when = p => p.today ? `azi${p.when ? `, ${esc(p.when)}` : ""}` : esc(p.when ?? "");
+const pin = p => p ? `PIN <b class="pin">${esc(p)}</b>` : "";
+const when = p => p.today ? `azi${p.when ? `, ${esc(p.when)}` : ""}` : esc(p.when ?? "");
 
 const list = p => p.items.length > 1 ? `<ul class="sub">${p.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : "";
 const took = `<button type="button" class="quiet" data-took>L-am luat</button>`;
