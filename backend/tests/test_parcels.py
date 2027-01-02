@@ -42,6 +42,34 @@ def emag(order, item, eta, when, place="easybox Florilor Sat"):
                 f"<p>Produsele au fost preluate de curier.</p><p>Produse vândute și livrate de</p><b>Magazin</b><p>{item}</p><p>1 buc</p><p>10 LEI</p>", when)
 
 
+def placed(order, when, *parts):
+    body = "".join(f"<p>{head}</p><b>Magazin</b><p>Livrare în easybox Florilor Sat</p>" + "".join(f"<p>{d}</p>" for d in days)
+                   + f"<p>Produse vândute de</p><p>ALT SRL</p><p>{item}</p><p>1 buc</p><p>10 LEI</p>" for head, days, item in parts)
+    return mail("comenzi@emag.ro", f"Confirmare înregistrare comandă #{order} ✍", f"<p>Comanda ta</p>{body}<p>Detalii comandă:</p><p>Data:</p><p>31 decembrie 2026</p>", when)
+
+
+SOLD, SENT = "Produse vândute și livrate de", "Produse livrate de"
+
+
+def test_placed_order_shows_every_parcel_until_the_courier_has_it():
+    ev = [placed("500000001", "2026-12-31T13:39", (SENT, ("Luni,", "4 ianuarie"), "Rack HDD"), (SOLD, ("4 - 5 ianuarie",), "Filament PLA+"))]
+    w = show(ev, "2027-01-02T10:00")["way"]
+    assert [(p["title"], p["when"], p["place"], p["sent"]) for p in w] == [
+        ("Rack HDD", "luni, 4 ianuarie", "easybox Florilor Sat", False), ("Filament PLA+", "4 - 5 ianuarie", "easybox Florilor Sat", False)]
+    assert len({p["id"] for p in w}) == 2
+    assert [p["title"] for p in show(ev, "2027-01-02T10:00", {w[0]["id"]: 1})["way"]] == ["Filament PLA+"]
+    ev.append(emag("500000001", "Filament PLA+", "4 - 5 ianuarie", "2027-01-03T10:00"))
+    assert sorted((p["title"], p["sent"]) for p in show(ev, "2027-01-03T12:00")["way"]) == [("Filament PLA+", True), ("Rack HDD", False)]
+    ev.append(easybox("500000001", "2027-01-04T12:00", until="Miercuri, 6 Ian. ora 2:40"))
+    v = show(ev, "2027-01-04T13:00")
+    assert [p["title"] for p in v["ready"]] == ["Filament PLA+"] and [p["title"] for p in v["way"]] == ["Rack HDD"]
+
+
+def test_placed_order_without_news_is_not_called_received():
+    v = show([placed("500000001", "2026-12-31T13:39", (SOLD, ("4 - 5 ianuarie",), "Filament"))], "2027-01-12T10:00")
+    assert v == {"ready": [], "way": [], "recent": []}
+
+
 def show(events, now, dismissed=None):
     return P.view([e for e in events if e], dismissed or {}, at(now))
 
@@ -179,3 +207,4 @@ def test_took_and_back(client):
     assert list(json.loads((client.tmp / "colete.json").read_text())) == [str(client.uid)]  # fără PIN pe disc
     assert len(client.delete(f"/api/colete/{client.uid}/luat").json()["value"]["ready"]) == 1
     assert client.put("/api/colete/x/luat").status_code == 400
+    assert client.put("/api/colete/123-1/luat").status_code == 200

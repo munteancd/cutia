@@ -1,7 +1,7 @@
 """Colete: ce e pe drum și ce așteaptă la easybox, din mailurile curierilor și magazinelor.
 
 Gmail se citește doar (folder deschis readonly, BODY.PEEK): mailurile rămân necitite.
-Fiecare mail cunoscut devine un eveniment (pe drum / azi / te așteaptă / primit), iar
+Fiecare mail cunoscut devine un eveniment (comandat / pe drum / azi / te așteaptă / primit), iar
 evenimentele cu același AWB sau aceeași comandă se lipesc într-un colet. PIN-urile stau
 doar în memorie; pe disc ajunge doar lista de colete închise de mână („L-am luat”).
 """
@@ -27,7 +27,7 @@ RECENT = 30  # câte zile rămân în „Primite”
 MONTHS = {m: i + 1 for i, m in enumerate(
     ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "noi", "dec"])}
 OTHERS = ("cargus.ro", "dpd.ro", "gls-romania.ro", "packeta.ro", "posta-romana.ro")
-SENDERS = ("easybox@sameday.ro", "homedelivery@sameday.ro", "no-reply-t@emag.ro", "noreply@fancourier.ro",
+SENDERS = ("easybox@sameday.ro", "homedelivery@sameday.ro", "no-reply-t@emag.ro", "comenzi@emag.ro", "noreply@fancourier.ro",
            "temu@orders.temu.com", "notice@orders.temu.com", "romania@3djake.com",
            "transaction@notice.aliexpress.com", *OTHERS)
 
@@ -61,6 +61,24 @@ def _shop(name: str | None) -> str | None:
     if name and name.lower().startswith("emag"):
         return "eMAG"
     return name
+
+
+def _placed(lines: list[str], at: datetime) -> list[dict]:
+    """Confirmarea eMAG: fiecare „Produse … livrate de” e un colet separat, cu data lui."""
+    starts = [i for i, x in enumerate(lines) if re.match(r"Produse (vândute și )?livrate de", x)]
+    parts = []
+    for a, b in zip(starts, [*starts[1:], len(lines)]):
+        block = lines[a:b]
+        items = [x for x, y in zip(block, block[1:]) if re.match(r"\d+ buc", y)]
+        if not items:
+            continue
+        # data stă înaintea primului produs: „4 - 5 ianuarie” sau „Luni,” și „4 ianuarie” pe rânduri separate
+        text = " ".join(block[:block.index(items[0])])
+        m = re.search(r"((?:(?:luni|marți|miercuri|joi|vineri|sâmbătă|duminică), )?(?:\d+ (?:[a-z]+ )?- )?(\d+) "
+                      r"((?:ian|feb|mar|apr|mai|iun|iul|aug|sep|oct|noi|dec)[a-z]*))", text, re.I)
+        parts.append({"items": items, "when": m[1].lower() if m else None, "eta": _day(m[2], m[3], at) if m else None,
+                      "place": _find(r"Livrare în (easybox .+?)(?= (?:luni|marți|miercuri|joi|vineri|sâmbătă|duminică|mâine|azi|astăzi)\b| \d+ | Produse |$)", text)})
+    return parts
 
 
 def parse(sender: str, subject: str, lines: list[str], at: datetime) -> dict | None:
@@ -103,6 +121,10 @@ def parse(sender: str, subject: str, lines: list[str], at: datetime) -> dict | N
         return out("way", shop="eMAG", order=_find(r"#?(\d{6,})", subject), items=items,
                    when=re.sub(r"^(mâine|azi|astăzi), ", "", when, flags=re.I).lower() if when else None,
                    eta=_day(*d[-1], at) if d else None, place=_find(r"livrare în (easybox .+?) Produsele", text))
+
+    if sender == "comenzi@emag.ro":
+        parts = _placed(lines, at) if "confirmare" in s and "comand" in s else []
+        return out("placed", shop="eMAG", order=_find(r"#?(\d{6,})", subject), parts=parts) if parts else None
 
     if sender == "noreply@fancourier.ro" or (sender == "notice@orders.temu.com" and "Tastează codul" in text):
         temu = "temu" in sender
@@ -165,7 +187,7 @@ def parse(sender: str, subject: str, lines: list[str], at: datetime) -> dict | N
 
 # ---- din evenimente, colete ----
 
-RANK = {"way": 0, "today": 1, "ready": 2, "done": 3}
+RANK = {"placed": -1, "way": 0, "today": 1, "ready": 2, "done": 3}
 
 
 def _same(a: list[str], b: list[str]) -> bool:
@@ -184,7 +206,10 @@ def _expires(p: dict) -> datetime:
 def build(events: list[dict]) -> list[dict]:
     """Lipește evenimentele (în ordinea mailurilor) în colete."""
     parcels: list[dict] = []
-    for ev in sorted(events, key=lambda e: e["at"]):
+    # o confirmare de comandă = câte un colet de fiecare vânzător
+    single = [x for e in events for x in ([{**e, **part, "uid": f"{e['uid']}-{i}"} for i, part in enumerate(e["parts"])]
+                                          if e["kind"] == "placed" else [e])]
+    for ev in sorted(single, key=lambda e: e["at"]):
         alive = [p for p in parcels if p["kind"] != "done" and _expires(p) > ev["at"]]
         if ev["kind"] == "picked":
             # mailul nu spune din ce comandă; la easybox se iau toate odată
@@ -196,7 +221,8 @@ def build(events: list[dict]) -> list[dict]:
         if new["orders"]:
             # easybox: produsele vin din mailurile eMAG ale aceleiași comenzi, cele așteptate mai devreme întâi
             for ref, n in new["orders"]:
-                mine = sorted((p for p in alive if p["order"] == ref and p["kind"] == "way"), key=lambda p: p["eta"] or p["at"])
+                mine = sorted((p for p in alive if p["order"] == ref and p["kind"] in ("way", "placed")),
+                              key=lambda p: (p["kind"] == "placed", p["eta"] or p["at"]))
                 for p in mine[:n]:
                     new["items"] = new["items"] + p["items"]
                     parcels.remove(p)
@@ -213,6 +239,13 @@ def build(events: list[dict]) -> list[dict]:
             else:
                 parcels.append(new)
             continue
+        if new["kind"] == "way" and new["order"]:
+            # predat curierului: ia locul coletului doar comandat
+            mine = [p for p in alive if p["kind"] == "placed" and p["order"] == new["order"]]
+            was = next((p for p in mine if set(p["items"]) & set(new["items"])), mine[0] if len(mine) == 1 else None)
+            if was:
+                new.update({k: new[k] or was[k] for k in ("items", "when", "eta", "place")})
+                parcels.remove(was)
         old = next((p for p in reversed(parcels) if _same(p["refs"], new["refs"])), None)
         if old and old["kind"] == "done" and new["kind"] != "done" and new["at"] - old["at"] > timedelta(days=3):
             old = None  # aceeași comandă, trimisă încă o dată (piesă în garanție)
@@ -223,7 +256,7 @@ def build(events: list[dict]) -> list[dict]:
             # curierul spune doar magazinul: îl lipim de comanda de acolo, dacă vine acasă
             near = [p for p in alive if (p["shop"] or "").lower() == new["shop"].lower() and p["source"] != new["source"] and not p["place"]]
             if len(near) == 1 or (near and new["shop"] == "eMAG"):
-                old = min(near, key=lambda p: p["eta"] or p["at"])
+                old = min(near, key=lambda p: (p["kind"] == "placed", p["eta"] or p["at"]))
         if old is None:
             parcels.append(new)
             continue
@@ -252,8 +285,10 @@ def view(events: list[dict], dismissed: dict, now: datetime) -> dict:
         kind, gone = p["kind"], _expires(p) <= now
         closed = kind == "done" or str(p["uid"]) in dismissed
         item = {"id": str(p["uid"]), "title": title(p), "items": p["items"], "shop": p["shop"], "place": p["place"],
-                "when": p["when"], "at": p["at"].isoformat(), "today": kind == "today"}
+                "when": p["when"], "at": p["at"].isoformat(), "today": kind == "today", "sent": kind != "placed"}
         if closed or gone:
+            if kind == "placed" and not closed:
+                continue  # doar comandat, fără nicio veste: nu știm că a fost primit
             if now - p["at"] < timedelta(days=RECENT):
                 out["recent"].append({**item, "sure": closed})
             continue
@@ -346,7 +381,7 @@ def dismissed(s: Settings) -> dict:
 
 
 def dismiss(s: Settings, uid: str, undo: bool, now: datetime) -> None:
-    if not uid.isdigit():
+    if not re.fullmatch(r"\d+(-\d+)?", uid):
         raise ValueError("colet necunoscut")
     with _lock:
         data = {k: v for k, v in dismissed(s).items() if now.timestamp() - v < 3 * DAYS * 86400}

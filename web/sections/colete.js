@@ -15,7 +15,7 @@ const ready = p => `<article class="parcel" data-id="${p.id}"><div><b>${esc(p.ti
     <div>${esc(p.place ?? "la punctul de ridicare")}</div></div>
   <div class="side"><div class="code">${pin(p.pin) || `<span class="sub">codul e în mail</span>`}</div><div>${until(p.until)}</div>${took}</div></article>`;
 const way = p => `<article class="parcel" data-id="${p.id}"><div><b>${esc(p.title)}</b>${list(p)}
-    <div class="sub">${[p.title.includes(p.shop) ? "" : p.shop, p.place && `spre ${p.place}`].filter(Boolean).map(esc).join(", ")}</div></div>
+    <div class="sub">${[p.title.includes(p.shop) ? "" : p.shop, p.place && `spre ${p.place}`, p.sent ? "" : "încă nepredat curierului"].filter(Boolean).map(esc).join(", ")}</div></div>
   <div class="side"><div ${p.today ? `class="warn-text"` : ""}>${when(p) || `<span class="sub">ultimul mail: ${short(p.at)}</span>`}</div>${p.pin ? `<div>${pin(p.pin)}</div>` : ""}${took}</div></article>`;
 
 registerSection("colete", "Colete", "📦", async el => {
